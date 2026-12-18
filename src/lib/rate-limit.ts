@@ -19,28 +19,36 @@ const CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
 const MAX_LOGIN_ATTEMPTS = 5;
 const ATTEMPT_TTL_MS = 30 * 60 * 1000;
-const MAX_STORE_ENTRIES = 10_000;
+const MAX_ENTRIES_PER_ACTION = 5_000;
+const MAX_LOGIN_ATTEMPT_ENTRIES = 10_000;
 const CAPACITY_CLEANUP_COOLDOWN_MS = 10_000;
 
 const globalStore = globalThis as typeof globalThis & {
-    __zadRateLimitStore?: Map<string, RateLimitEntry>;
+    __zadRateLimitBuckets?: Map<string, Map<string, RateLimitEntry>>;
     __zadLoginAttempts?: Map<string, LoginAttemptEntry>;
     __zadRateLimitCleanupStarted?: boolean;
     __zadLastCapacityCleanupAt?: number;
 };
 
-const rateLimitStore =
-    globalStore.__zadRateLimitStore ??
-    (globalStore.__zadRateLimitStore = new Map<string, RateLimitEntry>());
+// Partitioned per action so flooding one endpoint (e.g. /donate) cannot evict
+// rate-limit entries for another action (e.g. login, signup, passwordChange).
+const rateLimitBuckets =
+    globalStore.__zadRateLimitBuckets ??
+    (globalStore.__zadRateLimitBuckets = new Map<string, Map<string, RateLimitEntry>>());
 
 const loginAttempts =
     globalStore.__zadLoginAttempts ??
     (globalStore.__zadLoginAttempts = new Map<string, LoginAttemptEntry>());
 
 function cleanupExpiredEntries(now: number = Date.now()) {
-    for (const [key, entry] of rateLimitStore.entries()) {
-        if (entry.resetTime <= now) {
-            rateLimitStore.delete(key);
+    for (const [action, bucket] of rateLimitBuckets.entries()) {
+        for (const [key, entry] of bucket.entries()) {
+            if (entry.resetTime <= now) {
+                bucket.delete(key);
+            }
+        }
+        if (bucket.size === 0) {
+            rateLimitBuckets.delete(action);
         }
     }
 
@@ -52,6 +60,15 @@ function cleanupExpiredEntries(now: number = Date.now()) {
             loginAttempts.delete(phone);
         }
     }
+}
+
+function getActionBucket(action: string): Map<string, RateLimitEntry> {
+    let bucket = rateLimitBuckets.get(action);
+    if (!bucket) {
+        bucket = new Map<string, RateLimitEntry>();
+        rateLimitBuckets.set(action, bucket);
+    }
+    return bucket;
 }
 
 if (!globalStore.__zadRateLimitCleanupStarted) {
@@ -75,14 +92,18 @@ export interface RateLimitResult {
     resetInSeconds: number;
 }
 
-function ensureCapacity<V>(store: Map<string, V>, now: number) {
-    if (store.size < MAX_STORE_ENTRIES) return;
+function ensureCapacity<V>(
+    store: Map<string, V>,
+    maxEntries: number,
+    now: number
+) {
+    if (store.size < maxEntries) return;
     const lastCleanup = globalStore.__zadLastCapacityCleanupAt ?? 0;
     if (now - lastCleanup >= CAPACITY_CLEANUP_COOLDOWN_MS) {
         globalStore.__zadLastCapacityCleanupAt = now;
         cleanupExpiredEntries(now);
     }
-    while (store.size >= MAX_STORE_ENTRIES) {
+    while (store.size >= maxEntries) {
         const oldestKey = store.keys().next().value;
         if (oldestKey === undefined) break;
         store.delete(oldestKey);
@@ -95,13 +116,13 @@ export function checkRateLimit(
     config: RateLimitConfig,
     now: number = Date.now()
 ): RateLimitResult {
-    const key = `${action}:${identifier}`;
+    const bucket = getActionBucket(action);
     const windowMs = config.windowSeconds * 1000;
-    const entry = rateLimitStore.get(key);
+    const entry = bucket.get(identifier);
 
     if (!entry || entry.resetTime <= now) {
-        ensureCapacity(rateLimitStore, now);
-        rateLimitStore.set(key, {
+        ensureCapacity(bucket, MAX_ENTRIES_PER_ACTION, now);
+        bucket.set(identifier, {
             count: 1,
             resetTime: now + windowMs,
         });
@@ -130,12 +151,28 @@ export function checkRateLimit(
     };
 }
 
+/**
+ * Read-only lookup for remaining rate-limit window without incrementing count.
+ */
+export function getRateLimitResetSeconds(
+    identifier: string,
+    action: string,
+    now: number = Date.now()
+): number {
+    const entry = rateLimitBuckets.get(action)?.get(identifier);
+    if (!entry || entry.resetTime <= now) return 0;
+    return Math.ceil((entry.resetTime - now) / 1000);
+}
+
 export const RATE_LIMITS = {
     login: { windowSeconds: 300, maxRequests: 5 },
     signup: { windowSeconds: 3600, maxRequests: 3 },
     donate: { windowSeconds: 60, maxRequests: 3 },
+    donatePhone: { windowSeconds: 600, maxRequests: 5 },
     passwordChange: { windowSeconds: 3600, maxRequests: 3 },
     helpRequest: { windowSeconds: 300, maxRequests: 2 },
+    volunteerRegister: { windowSeconds: 3600, maxRequests: 5 },
+    claimDonation: { windowSeconds: 600, maxRequests: 10 },
 } as const;
 
 export function trackLoginAttempt(
@@ -167,7 +204,7 @@ export function trackLoginAttempt(
     const currentCount = shouldReset ? 1 : entry.count + 1;
 
     if (currentCount >= MAX_LOGIN_ATTEMPTS) {
-        ensureCapacity(loginAttempts, now);
+        ensureCapacity(loginAttempts, MAX_LOGIN_ATTEMPT_ENTRIES, now);
         loginAttempts.set(phone, {
             count: currentCount,
             lockedUntil: now + LOCKOUT_DURATION_MS,
@@ -179,7 +216,7 @@ export function trackLoginAttempt(
         };
     }
 
-    ensureCapacity(loginAttempts, now);
+    ensureCapacity(loginAttempts, MAX_LOGIN_ATTEMPT_ENTRIES, now);
     loginAttempts.set(phone, {
         count: currentCount,
         lockedUntil: 0,
@@ -206,7 +243,7 @@ export function isAccountLocked(
 }
 
 export function __resetRateLimitStateForTests() {
-    rateLimitStore.clear();
+    rateLimitBuckets.clear();
     loginAttempts.clear();
     globalStore.__zadLastCapacityCleanupAt = 0;
 }

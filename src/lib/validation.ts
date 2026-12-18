@@ -18,6 +18,22 @@ export {
 
 export const BCRYPT_ROUNDS = 12;
 
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const BENEFICIARY_PHONE_REGEX = /^\+?[0-9-]{5,20}$/;
+
+function isValidIsoCalendarDate(value: string): boolean {
+    if (!ISO_DATE_REGEX.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+    return (
+        parsed.getUTCFullYear() === year &&
+        parsed.getUTCMonth() === month - 1 &&
+        parsed.getUTCDate() === day
+    );
+}
+
+export const entityIdSchema = z.string().trim().min(1).max(64);
+
 export const phoneSchema = z
     .string()
     .transform(normalizePhone)
@@ -53,9 +69,15 @@ export const profileUpdateSchema = z.object({
 
 export const passwordChangeSchema = z
     .object({
-        currentPassword: z.string().min(1, "كلمة المرور الحالية مطلوبة"),
+        currentPassword: z
+            .string()
+            .min(1, "كلمة المرور الحالية مطلوبة")
+            .max(128, "كلمة المرور طويلة جداً"),
         newPassword: passwordSchema,
-        confirmPassword: z.string().min(1, "تأكيد كلمة المرور مطلوب"),
+        confirmPassword: z
+            .string()
+            .min(1, "تأكيد كلمة المرور مطلوب")
+            .max(128, "كلمة المرور طويلة جداً"),
     })
     .refine((data) => data.newPassword === data.confirmPassword, {
         message: "كلمة المرور غير متطابقة",
@@ -87,13 +109,14 @@ export const volunteerRegistrationSchema = z.object({
     gender: z.enum(Gender, { message: "يرجى اختيار النوع" }),
     dateOfBirth: z
         .string()
-        .refine((date) => !Number.isNaN(Date.parse(date)), {
+        .trim()
+        .refine(isValidIsoCalendarDate, {
             message: "تاريخ ميلاد غير صحيح",
         })
         .refine((date) => {
-            const parsed = new Date(date);
+            const parsed = new Date(`${date}T00:00:00Z`);
             const now = new Date();
-            return parsed <= now && parsed.getFullYear() >= 1920;
+            return parsed <= now && parsed.getUTCFullYear() >= 1920;
         }, {
             message: "تاريخ الميلاد غير منطقي",
         }),
@@ -150,9 +173,9 @@ export const donationSchema = z
     });
 
 export const updateDonationSchema = z.object({
-    id: z.string().min(1),
+    id: entityIdSchema,
     status: z.enum(DonationStatus),
-    volunteerId: z.string().min(1).nullable(),
+    volunteerId: entityIdSchema.nullable(),
     adminNotes: z.string().trim().max(MAX_LENGTHS.adminNotes).nullable(),
 });
 
@@ -173,7 +196,7 @@ export const helpRequestSchema = z.object({
             MAX_LENGTHS.helpLocation,
             `الموقع طويل جداً (الحد الأقصى ${MAX_LENGTHS.helpLocation} حرف)`
         ),
-    donationId: z.string().min(1).optional(),
+    donationId: entityIdSchema.optional(),
 });
 
 export const userRoleSchema = z.enum(USER_ROLES, {
@@ -182,7 +205,12 @@ export const userRoleSchema = z.enum(USER_ROLES, {
 
 export const beneficiaryImportItemSchema = z.object({
     name: z.string().trim().min(1).max(MAX_LENGTHS.name),
-    phoneNumber: z.union([z.string(), z.number()]).transform((v) => normalizePhone(String(v))).refine((v) => v.length >= 5 && v.length <= 20),
+    phoneNumber: z
+        .union([z.string(), z.number()])
+        .transform((v) => normalizePhone(String(v)))
+        .refine((v) => BENEFICIARY_PHONE_REGEX.test(v), {
+            message: "رقم هاتف المستفيد غير صالح",
+        }),
     zone: z.string().trim().min(1).max(100),
     address: z.string().trim().min(1).max(MAX_LENGTHS.address),
     familyMembers: z.coerce.number().int().min(1).max(50).default(1),

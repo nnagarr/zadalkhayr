@@ -40,4 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# local testing data (never commit)
+/data/
+
 /app/generated/prisma

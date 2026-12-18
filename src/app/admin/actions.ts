@@ -11,6 +11,7 @@ import {
 import { requireAdmin } from "@/lib/guards";
 import {
     beneficiaryImportItemSchema,
+    entityIdSchema,
     isValidEgyptianPhone,
     MAX_LENGTHS,
     normalizePhone,
@@ -63,15 +64,24 @@ export async function updateDonation(
 ): Promise<ActionResult> {
     await requireAdmin();
 
-    const parsed = updateDonationSchema.safeParse({ id, ...data });
+    if (!data || typeof data !== "object") {
+        return { success: false, error: "بيانات التحديث غير صالحة" };
+    }
+
+    const parsed = updateDonationSchema.safeParse({
+        id,
+        status: data.status,
+        volunteerId: data.volunteerId,
+        adminNotes: data.adminNotes,
+    });
     if (!parsed.success) {
         return { success: false, error: "بيانات التحديث غير صالحة" };
     }
 
-    const { status, volunteerId, adminNotes } = parsed.data;
+    const { id: donationId, status, volunteerId, adminNotes } = parsed.data;
 
     const donation = await db.donation.findUnique({
-        where: { id },
+        where: { id: donationId },
         select: {
             volunteerId: true,
             volunteer: { select: { id: true, name: true, role: true } },
@@ -85,6 +95,7 @@ export async function updateDonation(
     let finalStatus: DonationStatus = status;
     let finalVolunteerId: string | null = volunteerId;
     let deliveredByName: string | undefined;
+    let clearBeneficiary = false;
 
     if (status === "COMPLETED") {
         // Keep volunteerId linked for delivery history; active queues already filter by status.
@@ -96,26 +107,23 @@ export async function updateDonation(
                           where: { id: volunteerId },
                           select: { id: true, name: true, role: true },
                       });
-            if (volunteer) {
-                if (volunteer.role !== "VOLUNTEER" && volunteer.role !== "ADMIN") {
-                    return { success: false, error: "المتطوع المحدد غير صالح" };
-                }
-                finalVolunteerId = volunteer.id;
-                deliveredByName = volunteer.name;
-            } else {
-                finalVolunteerId = donation.volunteerId;
-                deliveredByName = donation.volunteer?.name;
+            if (!volunteer || (volunteer.role !== "VOLUNTEER" && volunteer.role !== "ADMIN")) {
+                return { success: false, error: "المتطوع المحدد غير صالح" };
             }
+            finalVolunteerId = volunteer.id;
+            deliveredByName = volunteer.name;
         } else {
             finalVolunteerId = donation.volunteerId;
             deliveredByName = donation.volunteer?.name;
         }
     } else if (status === "PENDING" || status === "CANCELLED") {
         finalVolunteerId = null;
+        clearBeneficiary = true;
     } else if (ACTIVE_DONATION_STATUSES.includes(status)) {
         if (!volunteerId) {
             finalStatus = "PENDING";
             finalVolunteerId = null;
+            clearBeneficiary = true;
         } else {
             const volunteer =
                 donation.volunteer?.id === volunteerId
@@ -131,11 +139,12 @@ export async function updateDonation(
     }
 
     await db.donation.update({
-        where: { id },
+        where: { id: donationId },
         data: {
             status: finalStatus,
             volunteerId: finalVolunteerId,
             adminNotes: adminNotes || null,
+            ...(clearBeneficiary ? { beneficiaryId: null } : {}),
             ...(deliveredByName ? { deliveredByName } : {}),
         },
     });
@@ -150,13 +159,19 @@ export async function blockPhone(
     reason?: string
 ): Promise<ActionResult> {
     const { user, adminName } = await requireAdmin();
+    if (typeof phone !== "string") {
+        return { success: false, error: "رقم الهاتف غير صالح" };
+    }
     const normalizedPhone = normalizePhone(phone);
 
     if (!isValidEgyptianPhone(normalizedPhone)) {
         return { success: false, error: "رقم الهاتف غير صالح" };
     }
 
-    const trimmedReason = reason?.trim().slice(0, MAX_LENGTHS.blockReason) || null;
+    const trimmedReason =
+        typeof reason === "string"
+            ? reason.trim().slice(0, MAX_LENGTHS.blockReason) || null
+            : null;
 
     if (normalizePhone(user.phone) === normalizedPhone) {
         return { success: false, error: "لا يمكنك حظر رقمك الخاص" };
@@ -187,7 +202,13 @@ export async function blockPhone(
 
 export async function unblockPhone(phone: string): Promise<ActionResult> {
     await requireAdmin();
+    if (typeof phone !== "string") {
+        return { success: false, error: "رقم الهاتف غير صالح" };
+    }
     const normalizedPhone = normalizePhone(phone);
+    if (!isValidEgyptianPhone(normalizedPhone)) {
+        return { success: false, error: "رقم الهاتف غير صالح" };
+    }
 
     try {
         await db.blockedPhone.delete({
@@ -211,31 +232,43 @@ export async function unblockPhone(phone: string): Promise<ActionResult> {
 export async function approveVolunteer(userId: string): Promise<ActionResult> {
     await requireAdmin();
 
-    const result = await updateUserOrError(
-        userId,
-        { role: "VOLUNTEER" },
-        "حدث خطأ أثناء قبول المتطوع"
-    );
-    if (!result.success) return result;
+    const parsedId = entityIdSchema.safeParse(userId);
+    if (!parsedId.success) {
+        return { success: false, error: "معرف المستخدم غير صالح" };
+    }
+
+    const updated = await db.user.updateMany({
+        where: { id: parsedId.data, role: "PENDING_VOLUNTEER" },
+        data: { role: "VOLUNTEER" },
+    });
+    if (updated.count === 0) {
+        return { success: false, error: "لا يوجد طلب تطوع قيد المراجعة لهذا المستخدم" };
+    }
 
     revalidatePath("/admin");
     revalidatePath("/volunteer/pending");
-    return result;
+    return { success: true };
 }
 
 export async function rejectVolunteer(userId: string): Promise<ActionResult> {
     await requireAdmin();
 
-    const result = await updateUserOrError(
-        userId,
-        { role: "USER", ...VOLUNTEER_CLEAR_FIELDS },
-        "حدث خطأ أثناء رفض الطلب"
-    );
-    if (!result.success) return result;
+    const parsedId = entityIdSchema.safeParse(userId);
+    if (!parsedId.success) {
+        return { success: false, error: "معرف المستخدم غير صالح" };
+    }
+
+    const updated = await db.user.updateMany({
+        where: { id: parsedId.data, role: "PENDING_VOLUNTEER" },
+        data: { role: "USER", ...VOLUNTEER_CLEAR_FIELDS },
+    });
+    if (updated.count === 0) {
+        return { success: false, error: "لا يوجد طلب تطوع قيد المراجعة لهذا المستخدم" };
+    }
 
     revalidatePath("/admin");
     revalidatePath("/volunteer/pending");
-    return result;
+    return { success: true };
 }
 
 export async function changeUserRole(
@@ -244,7 +277,12 @@ export async function changeUserRole(
 ): Promise<ActionResult> {
     const { user } = await requireAdmin();
 
-    if (userId === user.id) {
+    const parsedId = entityIdSchema.safeParse(userId);
+    if (!parsedId.success) {
+        return { success: false, error: "معرف المستخدم غير صالح" };
+    }
+
+    if (parsedId.data === user.id) {
         return { success: false, error: "لا يمكنك تغيير دورك الخاص" };
     }
 
@@ -254,7 +292,7 @@ export async function changeUserRole(
     }
 
     const result = await updateUserOrError(
-        userId,
+        parsedId.data,
         {
             role: parsedRole.data,
             ...(parsedRole.data === "USER" ? VOLUNTEER_CLEAR_FIELDS : {}),
@@ -270,15 +308,19 @@ export async function changeUserRole(
 export async function toggleVolunteerDashboard(open: boolean): Promise<ActionResult> {
     const { adminName } = await requireAdmin();
 
+    if (typeof open !== "boolean") {
+        return { success: false, error: "قيمة الحالة غير صالحة" };
+    }
+
     await db.systemSettings.upsert({
         where: { id: "main" },
         create: {
             id: "main",
-            volunteerDashOpen: Boolean(open),
+            volunteerDashOpen: open,
             updatedBy: adminName,
         },
         update: {
-            volunteerDashOpen: Boolean(open),
+            volunteerDashOpen: open,
             updatedBy: adminName,
         },
     });
@@ -296,6 +338,10 @@ export async function importBeneficiaries(
     jsonData: string
 ): Promise<ImportBeneficiariesResult> {
     await requireAdmin();
+
+    if (typeof jsonData !== "string") {
+        return { success: false, error: "صيغة JSON غير صحيحة" };
+    }
 
     if (Buffer.byteLength(jsonData, "utf8") > MAX_BENEFICIARY_IMPORT_BYTES) {
         return { success: false, error: "حجم الملف يتجاوز الحد الأقصى المسموح (2 ميجابايت)" };

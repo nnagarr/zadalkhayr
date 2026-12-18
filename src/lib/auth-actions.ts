@@ -1,7 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { signIn, signOut } from "@/auth";
@@ -10,9 +10,9 @@ import { isPhoneBlocked } from "@/lib/guards";
 import { getClientIP } from "@/lib/request";
 import {
     checkRateLimit,
+    getRateLimitResetSeconds,
     isAccountLocked,
     RATE_LIMITS,
-    trackLoginAttempt,
 } from "@/lib/rate-limit";
 import { BCRYPT_ROUNDS, loginSchema, signUpSchema } from "@/lib/validation";
 
@@ -111,21 +111,6 @@ export async function login(
 
     const { phone, password } = validatedFields.data;
 
-    const ip = await getClientIP();
-    const rateLimitResult = checkRateLimit(ip, "login", RATE_LIMITS.login);
-    if (!rateLimitResult.success) {
-        return {
-            error: `تم تجاوز الحد المسموح. يرجى المحاولة بعد ${Math.ceil(rateLimitResult.resetInSeconds / 60)} دقيقة`,
-        };
-    }
-
-    const lockStatus = isAccountLocked(phone);
-    if (lockStatus.isLocked) {
-        return {
-            error: `تم تجميد الحساب مؤقتاً. يرجى المحاولة بعد ${lockStatus.lockoutMinutes} دقيقة`,
-        };
-    }
-
     try {
         await signIn("credentials", {
             phone,
@@ -133,23 +118,32 @@ export async function login(
             redirect: false,
         });
     } catch (error) {
-        if (error instanceof AuthError) {
-            const lockResult = trackLoginAttempt(phone, false);
-            if (lockResult.isLocked) {
+        if (error instanceof CredentialsSignin) {
+            if (error.code === "rate_limited") {
+                const ip = await getClientIP();
+                const resetSeconds = getRateLimitResetSeconds(ip, "login");
+                const waitMinutes = Math.max(1, Math.ceil(resetSeconds / 60));
                 return {
-                    error: `تم تجميد الحساب مؤقتاً بسبب محاولات خاطئة متعددة. يرجى المحاولة بعد ${lockResult.lockoutMinutes} دقيقة`,
+                    error: `تم تجاوز الحد المسموح. يرجى المحاولة بعد ${waitMinutes} دقيقة`,
                 };
             }
 
-            if (error.type === "CredentialsSignin") {
-                return { error: "رقم الهاتف أو كلمة المرور غير صحيحة" };
+            if (error.code === "account_locked") {
+                const lockStatus = isAccountLocked(phone);
+                const waitMinutes = Math.max(1, lockStatus.lockoutMinutes || 15);
+                return {
+                    error: `تم تجميد الحساب مؤقتاً بسبب محاولات خاطئة متعددة. يرجى المحاولة بعد ${waitMinutes} دقيقة`,
+                };
             }
 
+            return { error: "رقم الهاتف أو كلمة المرور غير صحيحة" };
+        }
+
+        if (error instanceof AuthError) {
             return { error: "حدث خطأ ما. يرجى المحاولة مرة أخرى" };
         }
         throw error;
     }
 
-    trackLoginAttempt(phone, true);
     redirect("/");
 }

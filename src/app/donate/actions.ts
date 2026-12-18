@@ -66,6 +66,14 @@ export async function submitDonation(
     const { donorName, donorPhone, deliveryMethod, zone, addressText, description, quantity } =
         parsed.data;
 
+    const phoneRateLimit = checkRateLimit(donorPhone, "donatePhone", RATE_LIMITS.donatePhone);
+    if (!phoneRateLimit.success) {
+        return {
+            success: false,
+            error: `تم إرسال عدة طلبات لهذا الرقم مؤخراً. يرجى المحاولة بعد ${Math.ceil(phoneRateLimit.resetInSeconds / 60)} دقيقة.`,
+        };
+    }
+
     if (await isPhoneBlocked(donorPhone)) {
         return {
             success: false,

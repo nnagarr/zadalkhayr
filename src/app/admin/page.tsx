@@ -12,6 +12,7 @@ export const metadata = buildNoIndexMetadata({
 });
 
 const MAX_ADMIN_DONATIONS = 500;
+const MAX_ADMIN_USERS = 1000;
 
 export default async function AdminPage() {
     const session = await getSession();
@@ -43,6 +44,8 @@ export default async function AdminPage() {
         blockedPhones,
         pendingVolunteers,
         allUsers,
+        usersCount,
+        volunteers,
         systemSettings,
     ] = await Promise.all([
         db.donation.findMany({
@@ -89,6 +92,7 @@ export default async function AdminPage() {
             orderBy: { createdAt: "desc" },
         }),
         db.user.findMany({
+            take: MAX_ADMIN_USERS,
             select: {
                 id: true,
                 name: true,
@@ -101,13 +105,14 @@ export default async function AdminPage() {
             },
             orderBy: { createdAt: "desc" },
         }),
+        db.user.count(),
+        db.user.findMany({
+            where: { role: { in: ["VOLUNTEER", "ADMIN"] } },
+            select: { id: true, name: true, phone: true },
+            orderBy: { createdAt: "desc" },
+        }),
         getSystemSettings(),
     ]);
-
-    // Derive volunteers from allUsers instead of running a duplicate User query.
-    const volunteers = allUsers
-        .filter((u) => u.role === "VOLUNTEER" || u.role === "ADMIN")
-        .map(({ id, name, phone }) => ({ id, name, phone }));
 
     const blockedPhonesSet = new Set(blockedPhones.map((b) => b.phone));
     const usersWithStatus = allUsers.map((u) => ({
@@ -119,7 +124,7 @@ export default async function AdminPage() {
         <AdminDashboard
             userName={dbUser.name}
             stats={{
-                usersCount: allUsers.length,
+                usersCount,
                 donationsCount,
                 pendingDonations,
                 todayDonations,

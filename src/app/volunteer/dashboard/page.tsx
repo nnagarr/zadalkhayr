@@ -122,6 +122,12 @@ export default async function VolunteerDashboardPage() {
         getSystemSettings(),
     ]);
 
+    // Strip beneficiary PII while order is still ASSIGNED (matches UI least-privilege).
+    const sanitizedActiveOrders = activeOrders.map((order) => ({
+        ...order,
+        beneficiary: order.status === "ASSIGNED" ? null : order.beneficiary,
+    }));
+
     pendingDonations.sort((a, b) => {
         if (a.zone === user.zone && b.zone !== user.zone) return -1;
         if (a.zone !== user.zone && b.zone === user.zone) return 1;
@@ -200,7 +206,7 @@ export default async function VolunteerDashboardPage() {
             </div>
 
             <VolunteerDashboardClient
-                activeOrders={activeOrders}
+                activeOrders={sanitizedActiveOrders}
                 availableDonations={pendingDonations}
                 volunteerZone={user.zone}
                 volunteerId={user.id}

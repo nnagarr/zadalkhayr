@@ -36,7 +36,8 @@
             max-width: 400px;
             margin-bottom: 32px;
         }
-        button {
+        .btn {
+            display: inline-block;
             background-color: #166534; /* Green-700 */
             color: white;
             border: none;
@@ -44,10 +45,11 @@
             border-radius: 8px;
             font-size: 16px;
             font-weight: 600;
+            text-decoration: none;
             cursor: pointer;
             transition: background-color 0.2s;
         }
-        button:hover {
+        .btn:hover {
             background-color: #14532d; /* Green-900 */
         }
     </style>
@@ -56,6 +58,6 @@
     <img src="/logo/logo.png" alt="شعار زاد الخير" width="120" height="120" class="icon">
     <h1>لا يوجد اتصال بالإنترنت</h1>
     <p>يبدو أنك غير متصل بالإنترنت حالياً. يرجى التحقق من اتصالك والمحاولة مرة أخرى.</p>
-    <button onclick="window.location.reload()">إعادة المحاولة</button>
+    <a href="" class="btn">إعادة المحاولة</a>
 </body>
 </html>
