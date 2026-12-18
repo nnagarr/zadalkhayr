@@ -189,6 +189,25 @@ const cairoTimeFormatter = new Intl.DateTimeFormat("ar-EG", {
     minute: "2-digit",
 });
 
+const cairoHijriYearFormatter = new Intl.DateTimeFormat(
+    "ar-EG-u-ca-islamic-umalqura",
+    {
+        timeZone: CAIRO_TIME_ZONE,
+        year: "numeric",
+    }
+);
+
+/**
+ * Returns the current Hijri year in Arabic-Indic digits (e.g. `١٤٤٨`)
+ * based on the `Africa/Cairo` calendar date using the Umm al-Qura calendar.
+ */
+export function getCairoHijriYear(now: Date = new Date()): string {
+    const yearPart = cairoHijriYearFormatter
+        .formatToParts(now)
+        .find((part) => part.type === "year");
+    return yearPart?.value ?? "١٤٤٨";
+}
+
 const utcLongDateFormatter = new Intl.DateTimeFormat("ar-EG", {
     timeZone: "UTC",
     weekday: "long",

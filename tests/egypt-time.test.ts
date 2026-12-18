@@ -6,6 +6,7 @@ import {
     formatScheduledDate,
     getCairoDateMidnightUTC,
     getCairoDayRangeUTC,
+    getCairoHijriYear,
     getDayDifferenceFromCairoMidnight,
     getDayDifferenceFromCairoToday,
     getDonationWindowStatus,
@@ -124,5 +125,10 @@ describe("egypt-time", () => {
         // Verify Cairo date/time formatters return non-empty localized strings for ISO strings and Dates
         assert.ok(formatCairoDate("2026-01-15T23:00:00Z", "long").includes("١٦"));
         assert.ok(formatCairoTime(new Date("2026-01-15T13:00:00Z")).length > 0);
+    });
+
+    it("returns the Cairo Hijri year using the Umm al-Qura calendar", () => {
+        assert.equal(getCairoHijriYear(new Date("2026-03-01T10:00:00Z")), "١٤٤٧");
+        assert.equal(getCairoHijriYear(new Date("2026-12-18T19:51:38Z")), "١٤٤٨");
     });
 });

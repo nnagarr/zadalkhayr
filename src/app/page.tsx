@@ -21,6 +21,7 @@ import {
     SOCIAL_PROFILE_URLS,
     WHATSAPP_URL,
 } from "@/lib/constants";
+import { getCairoHijriYear } from "@/lib/egypt-time";
 import {
     buildPublicMetadata,
     DEFAULT_DESCRIPTION,
@@ -157,6 +158,8 @@ const homeJsonLd = {
 };
 
 export default function Home() {
+    const hijriYear = getCairoHijriYear();
+
     return (
         <div className="min-h-screen">
             <JsonLd data={homeJsonLd} />
@@ -169,7 +172,7 @@ export default function Home() {
                         <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
                             <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
                             <span className="text-white/90 text-xs md:text-sm font-medium">
-                                رمضان كريم ١٤٤٧
+                                رمضان كريم {hijriYear}
                             </span>
                         </div>
 
