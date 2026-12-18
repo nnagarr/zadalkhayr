@@ -1,6 +1,7 @@
 /**
- * Simple in-memory rate limiter for server actions
- * For production at scale, consider using Redis
+ * Simple in-memory rate limiter and login lockout tracker.
+ * Note: state is per-process and resets on restart. For multi-instance
+ * deployments at scale, replace the backing store with Redis/Upstash.
  */
 
 interface RateLimitEntry {
@@ -8,52 +9,98 @@ interface RateLimitEntry {
     resetTime: number;
 }
 
-// In-memory store - resets on server restart
-const rateLimitStore = new Map<string, RateLimitEntry>();
+interface LoginAttemptEntry {
+    count: number;
+    lockedUntil: number;
+    lastAttempt: number;
+}
 
-// Clean up old entries every 5 minutes
-setInterval(() => {
-    const now = Date.now();
+const CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 5;
+const ATTEMPT_TTL_MS = 30 * 60 * 1000;
+const MAX_STORE_ENTRIES = 10_000;
+const CAPACITY_CLEANUP_COOLDOWN_MS = 10_000;
+
+const globalStore = globalThis as typeof globalThis & {
+    __zadRateLimitStore?: Map<string, RateLimitEntry>;
+    __zadLoginAttempts?: Map<string, LoginAttemptEntry>;
+    __zadRateLimitCleanupStarted?: boolean;
+    __zadLastCapacityCleanupAt?: number;
+};
+
+const rateLimitStore =
+    globalStore.__zadRateLimitStore ??
+    (globalStore.__zadRateLimitStore = new Map<string, RateLimitEntry>());
+
+const loginAttempts =
+    globalStore.__zadLoginAttempts ??
+    (globalStore.__zadLoginAttempts = new Map<string, LoginAttemptEntry>());
+
+function cleanupExpiredEntries(now: number = Date.now()) {
     for (const [key, entry] of rateLimitStore.entries()) {
-        if (entry.resetTime < now) {
+        if (entry.resetTime <= now) {
             rateLimitStore.delete(key);
         }
     }
-}, 5 * 60 * 1000);
 
-interface RateLimitConfig {
+    for (const [phone, entry] of loginAttempts.entries()) {
+        const lockExpired = entry.lockedUntil > 0 && entry.lockedUntil <= now;
+        const staleUnlocked =
+            entry.lockedUntil === 0 && now - entry.lastAttempt > ATTEMPT_TTL_MS;
+        if (lockExpired || staleUnlocked) {
+            loginAttempts.delete(phone);
+        }
+    }
+}
+
+if (!globalStore.__zadRateLimitCleanupStarted) {
+    globalStore.__zadRateLimitCleanupStarted = true;
+    const timer = setInterval(() => cleanupExpiredEntries(), CLEANUP_INTERVAL_MS);
+    if (typeof timer.unref === "function") {
+        timer.unref();
+    }
+}
+
+export interface RateLimitConfig {
     /** Time window in seconds */
     windowSeconds: number;
     /** Maximum requests allowed in the window */
     maxRequests: number;
 }
 
-interface RateLimitResult {
+export interface RateLimitResult {
     success: boolean;
     remaining: number;
     resetInSeconds: number;
 }
 
-/**
- * Check rate limit for a given identifier
- * @param identifier - Unique identifier (IP address, user ID, phone number, etc.)
- * @param action - Action name for namespacing (e.g., 'login', 'signup', 'donate')
- * @param config - Rate limit configuration
- * @returns RateLimitResult with success status and remaining attempts
- */
+function ensureCapacity<V>(store: Map<string, V>, now: number) {
+    if (store.size < MAX_STORE_ENTRIES) return;
+    const lastCleanup = globalStore.__zadLastCapacityCleanupAt ?? 0;
+    if (now - lastCleanup >= CAPACITY_CLEANUP_COOLDOWN_MS) {
+        globalStore.__zadLastCapacityCleanupAt = now;
+        cleanupExpiredEntries(now);
+    }
+    while (store.size >= MAX_STORE_ENTRIES) {
+        const oldestKey = store.keys().next().value;
+        if (oldestKey === undefined) break;
+        store.delete(oldestKey);
+    }
+}
+
 export function checkRateLimit(
     identifier: string,
     action: string,
-    config: RateLimitConfig
+    config: RateLimitConfig,
+    now: number = Date.now()
 ): RateLimitResult {
     const key = `${action}:${identifier}`;
-    const now = Date.now();
     const windowMs = config.windowSeconds * 1000;
-
     const entry = rateLimitStore.get(key);
 
-    // If no entry or window has expired, create new entry
-    if (!entry || entry.resetTime < now) {
+    if (!entry || entry.resetTime <= now) {
+        ensureCapacity(rateLimitStore, now);
         rateLimitStore.set(key, {
             count: 1,
             resetTime: now + windowMs,
@@ -65,8 +112,6 @@ export function checkRateLimit(
         };
     }
 
-    // Window still active
-    const remaining = config.maxRequests - entry.count - 1;
     const resetInSeconds = Math.ceil((entry.resetTime - now) / 1000);
 
     if (entry.count >= config.maxRequests) {
@@ -77,38 +122,30 @@ export function checkRateLimit(
         };
     }
 
-    // Increment count
     entry.count++;
-    rateLimitStore.set(key, entry);
-
     return {
         success: true,
-        remaining: Math.max(0, remaining),
+        remaining: Math.max(0, config.maxRequests - entry.count),
         resetInSeconds,
     };
 }
 
-// Pre-configured rate limits for common actions
 export const RATE_LIMITS = {
-    login: { windowSeconds: 300, maxRequests: 5 },      // 5 attempts per 5 minutes
-    signup: { windowSeconds: 3600, maxRequests: 3 },    // 3 signups per hour
-    donate: { windowSeconds: 60, maxRequests: 3 },      // 3 donations per minute
-    passwordChange: { windowSeconds: 3600, maxRequests: 3 }, // 3 password changes per hour
-    helpRequest: { windowSeconds: 300, maxRequests: 2 }, // 2 help requests per 5 minutes
+    login: { windowSeconds: 300, maxRequests: 5 },
+    signup: { windowSeconds: 3600, maxRequests: 3 },
+    donate: { windowSeconds: 60, maxRequests: 3 },
+    passwordChange: { windowSeconds: 3600, maxRequests: 3 },
+    helpRequest: { windowSeconds: 300, maxRequests: 2 },
 } as const;
 
-/**
- * Track failed login attempts for account lockout
- */
-const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
-
-export function trackLoginAttempt(phone: string, success: boolean): { isLocked: boolean; lockoutMinutes: number } {
-    const now = Date.now();
+export function trackLoginAttempt(
+    phone: string,
+    success: boolean,
+    now: number = Date.now()
+): { isLocked: boolean; lockoutMinutes: number } {
     const entry = loginAttempts.get(phone);
-    const lockoutDuration = 15 * 60 * 1000; // 15 minutes
-    const maxAttempts = 5;
 
-    // Check if currently locked
+    // Active lockout: keep locked until expiration
     if (entry && entry.lockedUntil > now) {
         return {
             isLocked: true,
@@ -116,33 +153,46 @@ export function trackLoginAttempt(phone: string, success: boolean): { isLocked: 
         };
     }
 
-    // If successful login, clear attempts
     if (success) {
         loginAttempts.delete(phone);
         return { isLocked: false, lockoutMinutes: 0 };
     }
 
-    // Track failed attempt
-    const currentCount = (entry?.count || 0) + 1;
+    // Reset counter if a previous lockout has expired or the prior attempt went stale
+    const shouldReset =
+        !entry ||
+        entry.lockedUntil > 0 ||
+        now - entry.lastAttempt > ATTEMPT_TTL_MS;
 
-    if (currentCount >= maxAttempts) {
+    const currentCount = shouldReset ? 1 : entry.count + 1;
+
+    if (currentCount >= MAX_LOGIN_ATTEMPTS) {
+        ensureCapacity(loginAttempts, now);
         loginAttempts.set(phone, {
             count: currentCount,
-            lockedUntil: now + lockoutDuration,
+            lockedUntil: now + LOCKOUT_DURATION_MS,
+            lastAttempt: now,
         });
-        return { isLocked: true, lockoutMinutes: 15 };
+        return {
+            isLocked: true,
+            lockoutMinutes: Math.ceil(LOCKOUT_DURATION_MS / 60000),
+        };
     }
 
+    ensureCapacity(loginAttempts, now);
     loginAttempts.set(phone, {
         count: currentCount,
         lockedUntil: 0,
+        lastAttempt: now,
     });
 
     return { isLocked: false, lockoutMinutes: 0 };
 }
 
-export function isAccountLocked(phone: string): { isLocked: boolean; lockoutMinutes: number } {
-    const now = Date.now();
+export function isAccountLocked(
+    phone: string,
+    now: number = Date.now()
+): { isLocked: boolean; lockoutMinutes: number } {
     const entry = loginAttempts.get(phone);
 
     if (!entry || entry.lockedUntil <= now) {
@@ -153,4 +203,10 @@ export function isAccountLocked(phone: string): { isLocked: boolean; lockoutMinu
         isLocked: true,
         lockoutMinutes: Math.ceil((entry.lockedUntil - now) / 60000),
     };
+}
+
+export function __resetRateLimitStateForTests() {
+    rateLimitStore.clear();
+    loginAttempts.clear();
+    globalStore.__zadLastCapacityCleanupAt = 0;
 }

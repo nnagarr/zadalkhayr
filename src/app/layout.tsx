@@ -1,111 +1,107 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
-import "./globals.css";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
-import { Providers } from "@/components/providers";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Footer } from "@/components/footer";
+import { Navbar } from "@/components/navbar";
 import { PWARegister } from "@/components/pwa-register";
-import { auth, signOut } from "@/auth";
+import { signOutAction } from "@/lib/auth-actions";
+import { SITE_URL } from "@/lib/constants";
+import {
+    DEFAULT_DESCRIPTION,
+    DEFAULT_OG_IMAGE,
+    DEFAULT_TITLE,
+    SITE_NAME,
+} from "@/lib/seo";
+import { getCurrentUser } from "@/lib/session";
+import "./globals.css";
 
 const cairo = Cairo({
-  variable: "--font-cairo",
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+    variable: "--font-cairo",
+    subsets: ["arabic", "latin"],
+    weight: ["300", "400", "500", "600", "700", "800"],
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+    themeColor: "#020617",
+    width: "device-width",
+    initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://zadalkhayr.org"),
-  title: "زاد الخير | مبادرة خيرية رمضانية في مدينة السادات",
-  description: "منصة لوجستية محلية لإدارة جمع الطعام من سكان مدينة السادات وتوزيعه على المحتاجين.",
-  keywords: ["رمضان", "تبرع", "طعام", "مدينة السادات", "إفطار", "صدقة", "زاد الخير"],
-  authors: [{ name: "زاد الخير" }],
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "زاد الخير",
-  },
-  formatDetection: {
-    telephone: true,
-  },
-  openGraph: {
-    title: "زاد الخير | مبادرة خيرية رمضانية في مدينة السادات",
-    description: "مساهمتك هي إفطارهم - منصة لجمع وتوزيع الطعام في رمضان",
-    locale: "ar_EG",
-    type: "website",
-  },
-  icons: {
-    icon: "/logo/logoapp.png",
-    apple: "/logo/logoapp.png",
-  },
-  verification: {
-    google: "google-site-verification-code", // TODO: Replace with your actual verification code
-  },
+    metadataBase: new URL(SITE_URL),
+    applicationName: SITE_NAME,
+    title: {
+        default: DEFAULT_TITLE,
+        template: `%s | ${SITE_NAME}`,
+    },
+    description: DEFAULT_DESCRIPTION,
+    authors: [{ name: SITE_NAME }],
+    manifest: "/manifest.json",
+    appleWebApp: {
+        capable: true,
+        statusBarStyle: "default",
+        title: SITE_NAME,
+    },
+    formatDetection: {
+        telephone: true,
+    },
+    openGraph: {
+        title: DEFAULT_TITLE,
+        description: DEFAULT_DESCRIPTION,
+        siteName: SITE_NAME,
+        locale: "ar_EG",
+        type: "website",
+        images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: DEFAULT_TITLE,
+        description: DEFAULT_DESCRIPTION,
+        images: [DEFAULT_OG_IMAGE.url],
+    },
+    icons: {
+        icon: "/logo/logoapp.png",
+        apple: "/logo/logoapp.png",
+    },
+    ...(process.env.GOOGLE_SITE_VERIFICATION
+        ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+        : {}),
 };
 
 export default async function RootLayout({
-  children,
+    children,
 }: Readonly<{
-  children: React.ReactNode;
+    children: React.ReactNode;
 }>) {
-  const session = await auth();
-  const isLoggedIn = !!(session?.user?.id && session?.user?.name);
-  const isAdmin = session?.user?.role === "ADMIN";
+    // Shared per-request lookup with page components so profile edits and role
+    // changes apply immediately without duplicate auth/DB roundtrips.
+    const dbUser = await getCurrentUser();
+    const isLoggedIn = Boolean(dbUser);
+    const isAdmin = dbUser?.role === "ADMIN";
 
-  const handleSignOut = async () => {
-    "use server";
-    await signOut({ redirectTo: "/" });
-  };
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "زاد الخير",
-    url: "https://zadalkhayr.org",
-    logo: "https://zadalkhayr.org/logo/logo.png",
-    description: "منصة لوجستية محلية لإدارة جمع الطعام من سكان مدينة السادات وتوزيعه على المحتاجين.",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Sadat City",
-      addressCountry: "EG",
-    },
-  };
-
-  return (
-    <html lang="ar" dir="rtl">
-      <body
-        className={`${cairo.variable} font-sans antialiased min-h-screen flex flex-col bg-background text-foreground`}
-      >
-        <Providers>
-          <Navbar
-            isLoggedIn={isLoggedIn}
-            userName={session?.user?.name}
-            isAdmin={isAdmin}
-            signOutAction={handleSignOut}
-          />
-          <main className="flex-1 pt-16 md:pt-20">
-            {children}
-          </main>
-          <Footer />
-        </Providers>
-        <SpeedInsights />
-        <Analytics />
-        <PWARegister />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      </body>
-    </html>
-  );
+    return (
+        <html lang="ar" dir="rtl" className="dark">
+            <body
+                className={`${cairo.variable} font-sans antialiased min-h-screen flex flex-col bg-background text-foreground`}
+            >
+                <a href="#main-content" className="skip-link">
+                    تخطي إلى المحتوى الرئيسي
+                </a>
+                <Navbar
+                    isLoggedIn={isLoggedIn}
+                    userName={dbUser?.name}
+                    isAdmin={isAdmin}
+                    signOutAction={signOutAction}
+                />
+                <main id="main-content" tabIndex={-1} className="flex-1 pt-16 md:pt-20 outline-none">
+                    {children}
+                </main>
+                <Footer />
+                <SpeedInsights />
+                <Analytics />
+                <PWARegister />
+            </body>
+        </html>
+    );
 }

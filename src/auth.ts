@@ -1,40 +1,8 @@
-import NextAuth from "next-auth"
-import Credentials from "next-auth/providers/credentials"
-import { db } from "@/lib/db"
-import bcrypt from "bcryptjs"
-import type { User } from "@prisma/client"
-import { z } from "zod"
-
-// ============================================
-// VALIDATION SCHEMAS
-// ============================================
-
-export const phoneSchema = z.string().regex(
-    /^01[0125][0-9]{8}$/,
-    "يجب أن يكون رقم هاتف مصري صحيح (يبدأ بـ 01 ويتكون من 11 رقم)"
-)
-
-export const passwordSchema = z.string().min(6, "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل")
-
-export const nameSchema = z.string().min(2, "يجب أن يتكون الاسم من حرفين على الأقل")
-
-export const loginSchema = z.object({
-    phone: phoneSchema,
-    password: passwordSchema,
-})
-
-export const signUpSchema = z.object({
-    name: nameSchema,
-    phone: phoneSchema,
-    password: passwordSchema,
-})
-
-export type LoginFormData = z.infer<typeof loginSchema>
-export type SignUpFormData = z.infer<typeof signUpSchema>
-
-// ============================================
-// NEXTAUTH CONFIG
-// ============================================
+import NextAuth from "next-auth";
+import Credentials from "next-auth/providers/credentials";
+import bcrypt from "bcryptjs";
+import { db } from "@/lib/db";
+import { loginSchema } from "@/lib/validation";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
     providers: [
@@ -44,16 +12,25 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 password: { label: "Password", type: "password" },
             },
             authorize: async (credentials) => {
-                const parsedCredentials = loginSchema.safeParse(credentials)
+                const parsed = loginSchema.safeParse(credentials);
+                if (!parsed.success) return null;
 
-                if (parsedCredentials.success) {
-                    const { phone, password } = parsedCredentials.data
-                    const user = await db.user.findUnique({ where: { phone } })
-                    if (!user) return null
-                    const passwordsMatch = await bcrypt.compare(password, user.password)
-                    if (passwordsMatch) return user
-                }
-                return null
+                const { phone, password } = parsed.data;
+                const user = await db.user.findUnique({
+                    where: { phone },
+                    select: { id: true, name: true, phone: true, role: true, password: true },
+                });
+                if (!user) return null;
+
+                const passwordsMatch = await bcrypt.compare(password, user.password);
+                if (!passwordsMatch) return null;
+
+                return {
+                    id: user.id,
+                    name: user.name,
+                    phone: user.phone,
+                    role: user.role,
+                };
             },
         }),
     ],
@@ -67,20 +44,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     trustHost: true,
     callbacks: {
         async jwt({ token, user }) {
-            if (user) {
-                token.role = (user as User).role
-                token.id = user.id!
-                token.phone = (user as User).phone
+            if (user?.id) {
+                token.role = user.role;
+                token.id = user.id;
+                token.phone = user.phone;
             }
-            return token
+            return token;
         },
         async session({ session, token }) {
             if (token && session.user) {
-                session.user.role = token.role
-                session.user.id = token.id
-                session.user.phone = token.phone
+                session.user.role = token.role;
+                session.user.id = token.id;
+                session.user.phone = token.phone;
             }
-            return session
+            return session;
         },
     },
-})
+});

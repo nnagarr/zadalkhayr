@@ -141,6 +141,12 @@ model Donation {
   beneficiary     Beneficiary?   @relation(fields: [beneficiaryId], references: [id])
   
   adminNotes      String?        // ملاحظات الإدارة - Internal notes for the Hub team
+
+  @@index([scheduledDate, status])
+  @@index([volunteerId, status])
+  @@index([donorPhone, createdAt])
+  @@index([beneficiaryId])
+  @@index([status, createdAt])
 }
 
 // User model - supports regular users, volunteers, and admins
@@ -165,6 +171,8 @@ model User {
   assignedDonations Donation[] @relation("AssignedDonations")
   helpRequests      HelpRequest[] @relation("RequestedHelp")
   helpOffered       HelpRequest[] @relation("OfferedHelp")
+
+  @@index([role, createdAt])
 }
 
 // Blocked phones - prevent fake/spam donations
@@ -207,6 +215,9 @@ model HelpRequest {
   
   // Optional: which donation they were working on
   donationId  String?
+
+  @@index([status, createdAt])
+  @@index([requesterId, status])
 }
 
 // System Settings - Admin controlled settings
@@ -230,4 +241,7 @@ model Beneficiary {
   
   // Relations
   donations     Donation[] // التبرعات المستلمة
+
+  @@index([isActive, zone])
+  @@index([phone])
 }

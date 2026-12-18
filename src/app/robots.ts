@@ -1,12 +1,20 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/constants";
 
 export default function robots(): MetadataRoute.Robots {
     return {
         rules: {
-            userAgent: '*',
-            allow: '/',
-            disallow: ['/admin/', '/api/', '/profile/', '/success/'],
+            userAgent: "*",
+            allow: "/",
+            disallow: [
+                "/admin",
+                "/api/",
+                "/profile",
+                "/success",
+                "/volunteer/dashboard",
+                "/volunteer/pending",
+            ],
         },
-        sitemap: 'https://zadalkhayr.org/sitemap.xml',
-    }
+        sitemap: `${SITE_URL}/sitemap.xml`,
+    };
 }

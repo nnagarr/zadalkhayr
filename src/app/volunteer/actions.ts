@@ -1,509 +1,504 @@
-"use server"
+"use server";
 
-import { auth } from "@/auth"
-import { db } from "@/lib/db"
-import { DonationStatus } from "@prisma/client"
-import { revalidatePath } from "next/cache"
-import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit"
+import { revalidatePath } from "next/cache";
+import { DonationStatus, Prisma } from "@prisma/client";
+import { auth } from "@/auth";
+import { db } from "@/lib/db";
+import {
+    ACTIVE_DONATION_STATUSES,
+    MAX_ACTIVE_VOLUNTEER_DONATIONS,
+    VOLUNTEER_STATUS_TRANSITIONS,
+} from "@/lib/constants";
+import { getCairoDayRangeUTC } from "@/lib/egypt-time";
+import { isPhoneBlocked, requireVolunteer } from "@/lib/guards";
+import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { getSystemSettings } from "@/lib/settings";
+import {
+    calculateAge,
+    helpRequestSchema,
+    NATIONAL_ID_REGEX,
+    volunteerRegistrationSchema,
+} from "@/lib/validation";
 
-// Max lengths for text fields (security)
-const MAX_REASON_LENGTH = 300;
-const MAX_LOCATION_LENGTH = 200;
+export type VolunteerActionResult =
+    | { success: true }
+    | { success: false; error: string };
 
-// Verify volunteer helper
-async function verifyVolunteer() {
-    const session = await auth()
-    if (!session?.user?.id) {
-        throw new Error("Unauthorized")
+class LimitExceededError extends Error {}
+
+export async function assignDonationToSelf(
+    donationId: string
+): Promise<VolunteerActionResult> {
+    const { user } = await requireVolunteer();
+
+    const settings = await getSystemSettings();
+    if (!settings.volunteerDashOpen && user.role !== "ADMIN") {
+        return { success: false, error: "لوحة المتطوعين مغلقة حالياً" };
     }
 
-    const dbUser = await db.user.findUnique({
-        where: { id: session.user.id },
-        select: { id: true, role: true, name: true, phone: true, zone: true }
-    })
+    const { start: todayStart, end: todayEnd } = getCairoDayRangeUTC();
 
-    if (!dbUser || (dbUser.role !== "VOLUNTEER" && dbUser.role !== "ADMIN")) {
-        throw new Error("Unauthorized")
-    }
+    let updatedCount = 0;
+    try {
+        updatedCount = await db.$transaction(async (tx) => {
+            const updated = await tx.donation.updateMany({
+                where: {
+                    id: donationId,
+                    status: "PENDING",
+                    volunteerId: null,
+                    deliveryMethod: "PICKUP",
+                    scheduledDate: { gte: todayStart, lte: todayEnd },
+                },
+                data: {
+                    volunteerId: user.id,
+                    status: "ASSIGNED",
+                },
+            });
 
-    // Check if blocked
-    if (dbUser.phone) {
-        const blocked = await db.blockedPhone.findUnique({
-            where: { phone: dbUser.phone.replace(/\s/g, "") }
-        })
-        if (blocked) {
-            throw new Error("Account is blocked")
-        }
-    }
-
-    return { session, user: dbUser }
-}
-
-// Assign donation to self
-export async function assignDonationToSelf(donationId: string) {
-    const { user } = await verifyVolunteer()
-
-    // Check current active assignments count
-    const activeCount = await db.donation.count({
-        where: {
-            volunteerId: user.id,
-            status: {
-                in: ["ASSIGNED", "COLLECTED", "OUT_FOR_DELIVERY"]
+            if (updated.count === 0) {
+                return 0;
             }
+
+            const activeCount = await tx.donation.count({
+                where: {
+                    volunteerId: user.id,
+                    status: { in: ACTIVE_DONATION_STATUSES },
+                },
+            });
+
+            if (activeCount > MAX_ACTIVE_VOLUNTEER_DONATIONS) {
+                throw new LimitExceededError();
+            }
+
+            return updated.count;
+        });
+    } catch (error) {
+        if (error instanceof LimitExceededError) {
+            return {
+                success: false,
+                error: `لا يمكنك استلام أكثر من ${MAX_ACTIVE_VOLUNTEER_DONATIONS} طلبات نشطة في نفس الوقت`,
+            };
         }
-    })
-
-    if (activeCount >= 5) {
-        return { success: false, error: "لا يمكنك استلام أكثر من 5 طلبات نشطة في نفس الوقت" }
+        throw error;
     }
 
-    // Check if donation is available for claiming
-    const donation = await db.donation.findUnique({
-        where: { id: donationId }
-    })
-
-    if (!donation) {
-        return { success: false, error: "الطلب غير موجود" }
-    }
-
-    // Only PENDING can be claimed
-    // Also verify no one else has claimed it (race condition prevention)
-    if (donation.volunteerId && donation.volunteerId !== user.id) {
-        return { success: false, error: "عذراً، هذا الطلب مع متطوع آخر" }
-    }
-
-    if (donation.status !== "PENDING") {
-        return { success: false, error: "هذا الطلب غير متاح للاستلام حالياً" }
-    }
-
-    // Volunteer claims for pickup from donor
-    await db.donation.update({
-        where: {
-            id: donationId,
-            volunteerId: null  // Double-check at DB level for race condition
-        },
-        data: {
-            volunteerId: user.id,
-            status: "ASSIGNED"
+    if (updatedCount === 0) {
+        const existing = await db.donation.findUnique({
+            where: { id: donationId },
+            select: { volunteerId: true, status: true },
+        });
+        if (!existing) {
+            return { success: false, error: "الطلب غير موجود" };
         }
-    })
+        if (existing.volunteerId && existing.volunteerId !== user.id) {
+            return { success: false, error: "عذراً، هذا الطلب مع متطوع آخر" };
+        }
+        return { success: false, error: "هذا الطلب غير متاح للاستلام حالياً" };
+    }
 
-    revalidatePath("/volunteer/dashboard")
-    revalidatePath("/admin")
-    return { success: true }
+    revalidatePath("/volunteer/dashboard");
+    revalidatePath("/admin");
+    return { success: true };
 }
 
-// Release donation - volunteer can't complete (car broke down, etc.)
-export async function releaseDonation(donationId: string) {
-    const { user } = await verifyVolunteer()
+export async function releaseDonation(
+    donationId: string
+): Promise<VolunteerActionResult> {
+    const { user } = await requireVolunteer();
 
     const donation = await db.donation.findUnique({
-        where: { id: donationId }
-    })
+        where: { id: donationId },
+        select: { volunteerId: true, status: true },
+    });
 
     if (!donation) {
-        return { success: false, error: "الطلب غير موجود" }
+        return { success: false, error: "الطلب غير موجود" };
     }
 
-    // Verify ownership
     if (donation.volunteerId !== user.id && user.role !== "ADMIN") {
-        return { success: false, error: "ليست لديك صلاحية تعديل هذا الطلب" }
+        return { success: false, error: "ليست لديك صلاحية تعديل هذا الطلب" };
     }
 
-    // Reset to PENDING so another volunteer can pick it up
-    const resetStatus = "PENDING"
+    if (!ACTIVE_DONATION_STATUSES.includes(donation.status)) {
+        return { success: false, error: "لا يمكن إلغاء استلام هذا الطلب في حالته الحالية" };
+    }
 
-    // Release the donation
     await db.donation.update({
         where: { id: donationId },
         data: {
             volunteerId: null,
-            status: resetStatus
-        }
-    })
-
-    revalidatePath("/volunteer/dashboard")
-    revalidatePath("/admin")
-    return { success: true }
-}
-
-// Helper to assign a beneficiary to a donation
-async function assignBeneficiary(donationId: string, volunteerZone: string | null) {
-    // 1. Check if already assigned
-    const donation = await db.donation.findUnique({
-        where: { id: donationId },
-        select: { beneficiaryId: true }
-    })
-
-    if (donation?.beneficiaryId) return // Already assigned
-
-    // 2. Get today's start and end to check daily limit
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-
-    // 3. Find available beneficiaries
-    // Criteria:
-    // - Active
-    // - Not received donation today
-    // - Prefer same zone, but fallback to any
-
-    // Get all active beneficiaries who haven't received donation today
-    // Since Prisma doesn't support complex NOT EXISTS subqueries easily in findMany with includes,
-    // we'll fetch candidates and filter. For scale, we'd use raw query or better schema.
-    // Given the "4 poor" comment, it's small scale now.
-
-    // Find IDs of beneficiaries who got donation today
-    const busyBeneficiaries = await db.donation.findMany({
-        where: {
-            scheduledDate: {
-                gte: today
-            },
-            beneficiaryId: { not: null }
+            status: "PENDING",
         },
-        select: { beneficiaryId: true }
-    })
+    });
 
-    const busyIds = busyBeneficiaries.map(d => d.beneficiaryId).filter(id => id !== null) as string[]
-
-    // Find candidates
-    let candidates = await db.beneficiary.findMany({
-        where: {
-            isActive: true,
-            id: { notIn: busyIds }
-        }
-    })
-
-    if (candidates.length === 0) {
-        // No one available today (everyone took one).
-        // Since user said "next day he can take again", and we filtered by today,
-        // this means we legitimately have no one.
-        // Option: Allow second donation? User said "one donation per beneficiary per day".
-        // So we strictly return null/cannot assign.
-        return
-    }
-
-    // 4. Filter by zone if possible
-    let zoneCandidates = candidates
-    if (volunteerZone) {
-        const sameZone = candidates.filter(b => b.zone === volunteerZone)
-        if (sameZone.length > 0) {
-            zoneCandidates = sameZone
-        }
-        // If no same zone, we stick with all candidates (fallback)
-    }
-
-    // 5. Pick Randomly
-    const randomIndex = Math.floor(Math.random() * zoneCandidates.length)
-    const selectedBeneficiary = zoneCandidates[randomIndex]
-
-    // 6. Assign
-    await db.donation.update({
-        where: { id: donationId },
-        data: { beneficiaryId: selectedBeneficiary.id }
-    })
+    revalidatePath("/volunteer/dashboard");
+    revalidatePath("/admin");
+    return { success: true };
 }
 
-// Update donation status
-export async function updateDonationStatus(donationId: string, newStatus: DonationStatus) {
-    const { user } = await verifyVolunteer()
+async function pickAvailableBeneficiaryId(
+    where: Prisma.BeneficiaryWhereInput
+): Promise<string | null> {
+    const count = await db.beneficiary.count({ where });
+    if (count === 0) return null;
+
+    const skip = Math.floor(Math.random() * count);
+    const picked = await db.beneficiary.findFirst({
+        where,
+        skip,
+        orderBy: { id: "asc" },
+        select: { id: true },
+    });
+    return picked?.id ?? null;
+}
+
+async function assignBeneficiary(donationId: string, volunteerZone: string | null) {
+    const donation = await db.donation.findUnique({
+        where: { id: donationId },
+        select: { beneficiaryId: true },
+    });
+
+    if (donation?.beneficiaryId) return;
+
+    const { start: todayStart, end: todayEnd } = getCairoDayRangeUTC();
+
+    // Relational NOT EXISTS filter avoids shipping huge NOT IN id arrays and
+    // selecting the full Beneficiary table into Node memory.
+    const availableWhere: Prisma.BeneficiaryWhereInput = {
+        isActive: true,
+        donations: {
+            none: {
+                scheduledDate: { gte: todayStart, lte: todayEnd },
+            },
+        },
+    };
+
+    let selectedId = volunteerZone
+        ? await pickAvailableBeneficiaryId({ ...availableWhere, zone: volunteerZone })
+        : null;
+
+    if (!selectedId) {
+        selectedId = await pickAvailableBeneficiaryId(availableWhere);
+    }
+
+    if (!selectedId) return;
+
+    await db.donation.updateMany({
+        where: { id: donationId, beneficiaryId: null },
+        data: { beneficiaryId: selectedId },
+    });
+}
+
+export async function updateDonationStatus(
+    donationId: string,
+    newStatus: DonationStatus
+): Promise<VolunteerActionResult> {
+    const { user } = await requireVolunteer();
 
     const donation = await db.donation.findUnique({
-        where: { id: donationId }
-    })
+        where: { id: donationId },
+        select: { volunteerId: true, status: true },
+    });
 
     if (!donation) {
-        return { success: false, error: "الطلب غير موجود" }
+        return { success: false, error: "الطلب غير موجود" };
     }
 
-    // Verify ownership (unless Admin)
     if (donation.volunteerId !== user.id && user.role !== "ADMIN") {
-        return { success: false, error: "ليست لديك صلاحية تعديل هذا الطلب" }
+        return { success: false, error: "ليست لديك صلاحية تعديل هذا الطلب" };
     }
 
-    // Special handling: When completing order, save who delivered it and free the volunteer
+    const expectedNext = VOLUNTEER_STATUS_TRANSITIONS[donation.status];
+    if (expectedNext !== newStatus) {
+        return { success: false, error: "انتقال الحالة غير مسموح به" };
+    }
+
     if (newStatus === "COMPLETED") {
-        await db.donation.update({
-            where: { id: donationId },
+        // Retain volunteerId so delivery history and completed counts stay accurate.
+        const updated = await db.donation.updateMany({
+            where: {
+                id: donationId,
+                status: donation.status,
+                volunteerId: donation.volunteerId,
+            },
             data: {
-                status: newStatus,
-                deliveredByName: user.name,  // Save who delivered it
-                volunteerId: null  // Free the volunteer!
-            }
-        })
-    }
-    else {
-        // Normal status update
-        await db.donation.update({
-            where: { id: donationId },
-            data: {
-                status: newStatus
-            }
-        })
+                status: "COMPLETED",
+                deliveredByName: user.name,
+            },
+        });
+        if (updated.count === 0) {
+            return { success: false, error: "تم تحديث حالة الطلب بالفعل" };
+        }
+    } else {
+        const updated = await db.donation.updateMany({
+            where: {
+                id: donationId,
+                status: donation.status,
+                volunteerId: donation.volunteerId,
+            },
+            data: { status: newStatus },
+        });
+        if (updated.count === 0) {
+            return { success: false, error: "تم تحديث حالة الطلب بالفعل" };
+        }
 
-        // Auto-assign beneficiary if collected and not assigned
         if (newStatus === "COLLECTED" || newStatus === "OUT_FOR_DELIVERY") {
-            await assignBeneficiary(donationId, user.zone || null)
+            await assignBeneficiary(donationId, user.zone ?? null);
         }
     }
 
-    revalidatePath("/volunteer/dashboard")
-    revalidatePath("/admin")
-    return { success: true }
+    revalidatePath("/volunteer/dashboard");
+    revalidatePath("/admin");
+    return { success: true };
 }
 
-import { z } from "zod"
-import { VehicleType, Gender, Zone } from "@prisma/client"
+export type VolunteerRegistrationState = {
+    error?:
+        | string
+        | {
+              nationalId?: string[];
+              vehicleType?: string[];
+              addressText?: string[];
+              zone?: string[];
+              gender?: string[];
+              dateOfBirth?: string[];
+          };
+} | null;
 
-// Schema for registration - nationalId is optional, but will be validated server-side based on age
-const registrationSchema = z.object({
-    nationalId: z.string().optional(),
-    vehicleType: z.enum(["CAR", "MOTORCYCLE", "BICYCLE"]),
-    addressText: z.string().min(5, "العنوان يجب أن يكون مفصلاً"),
-    zone: z.enum(Object.keys(Zone) as [string, ...string[]]), // This might need clearer typing or just string if easier, but let's try strict enum
-    gender: z.enum(["MALE", "FEMALE"]),
-    dateOfBirth: z.string().refine((date) => !isNaN(Date.parse(date)), {
-        message: "تاريخ ميلاد غير صحيح",
-    }),
-})
-
-// Helper to calculate age from date of birth
-function calculateAge(dateOfBirth: Date): number {
-    const today = new Date()
-    let age = today.getFullYear() - dateOfBirth.getFullYear()
-    const monthDiff = today.getMonth() - dateOfBirth.getMonth()
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dateOfBirth.getDate())) {
-        age--
-    }
-    return age
-}
-
-// Register as volunteer
-export async function registerAsVolunteer(prevState: any, formData: FormData) {
-    const session = await auth()
+export async function registerAsVolunteer(
+    _prevState: VolunteerRegistrationState,
+    formData: FormData
+): Promise<VolunteerRegistrationState> {
+    const session = await auth();
     if (!session?.user?.id) {
-        return { error: "غير مصرح" }
+        return { error: "غير مصرح" };
+    }
+
+    const existingUser = await db.user.findUnique({
+        where: { id: session.user.id },
+        select: { id: true, role: true, phone: true },
+    });
+
+    if (!existingUser) {
+        return { error: "الحساب غير موجود. يرجى تسجيل الخروج وإنشاء حساب جديد." };
+    }
+
+    if (await isPhoneBlocked(existingUser.phone)) {
+        return { error: "عذراً، هذا الحساب محظور من التسجيل كمتطوع." };
+    }
+
+    if (existingUser.role !== "USER") {
+        return { error: "لديك طلب تطوع قيد المراجعة أو أنت مسجل بالفعل كمتطوع." };
+    }
+
+    const parsed = volunteerRegistrationSchema.safeParse({
+        nationalId: formData.get("nationalId") || undefined,
+        vehicleType: formData.get("vehicleType"),
+        addressText: formData.get("addressText"),
+        zone: formData.get("zone"),
+        gender: formData.get("gender"),
+        dateOfBirth: formData.get("dateOfBirth"),
+    });
+
+    if (!parsed.success) {
+        return { error: parsed.error.flatten().fieldErrors };
+    }
+
+    const birthDate = new Date(parsed.data.dateOfBirth);
+    const age = calculateAge(birthDate);
+
+    if (age >= 18) {
+        if (!parsed.data.nationalId || !NATIONAL_ID_REGEX.test(parsed.data.nationalId)) {
+            return {
+                error: {
+                    nationalId: ["الرقم القومي يجب أن يتكون من 14 رقماً للبالغين (18 سنة فأكبر)"],
+                },
+            };
+        }
     }
 
     try {
-        // Verify the user still exists in the database
-        const existingUser = await db.user.findUnique({
-            where: { id: session.user.id },
-            select: { id: true }
-        })
-
-        if (!existingUser) {
-            return { error: "الحساب غير موجود. يرجى تسجيل الخروج وإنشاء حساب جديد." }
-        }
-
-        const rawData = {
-            nationalId: formData.get("nationalId") || undefined,
-            vehicleType: formData.get("vehicleType"),
-            addressText: formData.get("addressText"),
-            zone: formData.get("zone"),
-            gender: formData.get("gender"),
-            dateOfBirth: formData.get("dateOfBirth"),
-        }
-
-        const validatedData = registrationSchema.parse(rawData)
-
-        // Calculate age to determine if nationalId is required
-        const birthDate = new Date(validatedData.dateOfBirth)
-        const age = calculateAge(birthDate)
-
-        // If user is 18 or older, nationalId is required
-        if (age >= 18) {
-            if (!validatedData.nationalId || validatedData.nationalId.length !== 14) {
-                return { error: { nationalId: ["الرقم القومي يجب أن يكون 14 رقم للبالغين (18 سنة فأكبر)"] } }
-            }
-        }
-
-        // Update user
-        await db.user.update({
-            where: { id: session.user.id },
+        const updated = await db.user.updateMany({
+            where: { id: session.user.id, role: "USER" },
             data: {
-                nationalId: age >= 18 ? validatedData.nationalId : null,
-                vehicleType: validatedData.vehicleType as VehicleType,
-                addressText: validatedData.addressText,
-                zone: validatedData.zone as Zone,
-                gender: validatedData.gender as Gender,
+                nationalId: age >= 18 ? parsed.data.nationalId : null,
+                vehicleType: parsed.data.vehicleType,
+                addressText: parsed.data.addressText,
+                zone: parsed.data.zone,
+                gender: parsed.data.gender,
                 dateOfBirth: birthDate,
-                role: "PENDING_VOLUNTEER"
-            }
-        })
-
-        revalidatePath("/volunteer")
-        return { error: undefined }
-
-    } catch (e: any) {
-        if (e instanceof z.ZodError) {
-            return { error: e.issues[0].message }
+                role: "PENDING_VOLUNTEER",
+            },
+        });
+        if (updated.count === 0) {
+            return { error: "لديك طلب تطوع قيد المراجعة أو أنت مسجل بالفعل كمتطوع." };
         }
-        // Handle Prisma unique constraint violation (e.g. duplicate nationalId)
-        if (e?.code === "P2002") {
-            return { error: "الرقم القومي مسجل بالفعل لمستخدم آخر" }
+    } catch (error) {
+        if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === "P2002"
+        ) {
+            return { error: { nationalId: ["الرقم القومي مسجل بالفعل لمستخدم آخر"] } };
         }
-        return { error: "حدث خطأ غير متوقع" }
+        console.error("Error registering volunteer:", error);
+        return { error: "حدث خطأ غير متوقع" };
     }
+
+    revalidatePath("/volunteer");
+    return null;
 }
 
-// ================== HELP REQUEST ACTIONS ==================
+export async function createHelpRequest(
+    reason: string,
+    location: string,
+    donationId?: string
+): Promise<VolunteerActionResult> {
+    const { user } = await requireVolunteer();
 
-// Create a help request
-export async function createHelpRequest(reason: string, location: string, donationId?: string) {
-    const { user } = await verifyVolunteer()
-
-    // Rate limiting
     const rateLimitResult = checkRateLimit(user.id, "helpRequest", RATE_LIMITS.helpRequest);
     if (!rateLimitResult.success) {
-        return { success: false, error: `تم تجاوز الحد المسموح. يرجى المحاولة بعد ${Math.ceil(rateLimitResult.resetInSeconds / 60)} دقيقة` }
+        return {
+            success: false,
+            error: `تم تجاوز الحد المسموح. يرجى المحاولة بعد ${Math.ceil(rateLimitResult.resetInSeconds / 60)} دقيقة`,
+        };
     }
 
-    // Input validation
-    if (!reason || reason.trim().length < 5) {
-        return { success: false, error: "يرجى إدخال سبب طلب المساعدة (على الأقل 5 أحرف)" }
-    }
-    if (reason.length > MAX_REASON_LENGTH) {
-        return { success: false, error: `سبب طلب المساعدة طويل جداً (الحد الأقصى ${MAX_REASON_LENGTH} حرف)` }
-    }
-    if (!location || location.trim().length < 5) {
-        return { success: false, error: "يرجى إدخال الموقع (على الأقل 5 أحرف)" }
-    }
-    if (location.length > MAX_LOCATION_LENGTH) {
-        return { success: false, error: `الموقع طويل جداً (الحد الأقصى ${MAX_LOCATION_LENGTH} حرف)` }
+    const parsed = helpRequestSchema.safeParse({ reason, location, donationId });
+    if (!parsed.success) {
+        return {
+            success: false,
+            error: parsed.error.issues[0]?.message ?? "بيانات طلب المساعدة غير صالحة",
+        };
     }
 
-    // Check if user already has a pending help request
     const existingRequest = await db.helpRequest.findFirst({
         where: {
             requesterId: user.id,
-            status: "PENDING"
-        }
-    })
+            status: { in: ["PENDING", "ACCEPTED"] },
+        },
+        select: { id: true },
+    });
 
     if (existingRequest) {
-        return { success: false, error: "لديك طلب مساعدة نشط بالفعل" }
+        return { success: false, error: "لديك طلب مساعدة نشط بالفعل" };
     }
 
-    // Create new help request
+    if (parsed.data.donationId) {
+        const donation = await db.donation.findUnique({
+            where: { id: parsed.data.donationId },
+            select: { volunteerId: true },
+        });
+        if (!donation || (donation.volunteerId !== user.id && user.role !== "ADMIN")) {
+            return { success: false, error: "الطلب المرتبط غير صالح" };
+        }
+    }
+
     await db.helpRequest.create({
         data: {
             requesterId: user.id,
-            reason: reason.trim(),
-            location: location.trim(),
-            donationId: donationId || null
-        }
-    })
+            reason: parsed.data.reason,
+            location: parsed.data.location,
+            donationId: parsed.data.donationId ?? null,
+        },
+    });
 
-    revalidatePath("/volunteer/dashboard")
-    return { success: true }
+    revalidatePath("/volunteer/dashboard");
+    return { success: true };
 }
 
-// Get all pending help requests (for other volunteers to see)
-export async function getActiveHelpRequests() {
-    const { user } = await verifyVolunteer()
+export async function acceptHelpRequest(
+    requestId: string
+): Promise<VolunteerActionResult> {
+    const { user } = await requireVolunteer();
 
-    const requests = await db.helpRequest.findMany({
+    const updated = await db.helpRequest.updateMany({
         where: {
-            status: {
-                in: ["PENDING", "ACCEPTED"]
-            }
+            id: requestId,
+            status: "PENDING",
+            requesterId: { not: user.id },
         },
-        include: {
-            requester: {
-                select: { id: true, name: true, phone: true }
-            },
-            helper: {
-                select: { id: true, name: true, phone: true }
-            }
-        },
-        orderBy: {
-            createdAt: 'desc'
-        }
-    })
-
-    return requests
-}
-
-// Accept a help request
-export async function acceptHelpRequest(requestId: string) {
-    const { user } = await verifyVolunteer()
-
-    const request = await db.helpRequest.findUnique({
-        where: { id: requestId }
-    })
-
-    if (!request) {
-        return { success: false, error: "طلب المساعدة غير موجود" }
-    }
-
-    if (request.status !== "PENDING") {
-        return { success: false, error: "تم قبول هذا الطلب بالفعل" }
-    }
-
-    if (request.requesterId === user.id) {
-        return { success: false, error: "لا يمكنك قبول طلبك الخاص" }
-    }
-
-    await db.helpRequest.update({
-        where: { id: requestId },
         data: {
             status: "ACCEPTED",
-            helperId: user.id
+            helperId: user.id,
+        },
+    });
+
+    if (updated.count === 0) {
+        const existing = await db.helpRequest.findUnique({
+            where: { id: requestId },
+            select: { status: true, requesterId: true },
+        });
+        if (!existing) {
+            return { success: false, error: "طلب المساعدة غير موجود" };
         }
-    })
-
-    revalidatePath("/volunteer/dashboard")
-    return { success: true }
-}
-
-// Resolve a help request (mark as completed)
-export async function resolveHelpRequest(requestId: string) {
-    const { user } = await verifyVolunteer()
-
-    const request = await db.helpRequest.findUnique({
-        where: { id: requestId }
-    })
-
-    if (!request) {
-        return { success: false, error: "طلب المساعدة غير موجود" }
+        if (existing.requesterId === user.id) {
+            return { success: false, error: "لا يمكنك قبول طلبك الخاص" };
+        }
+        return { success: false, error: "تم قبول هذا الطلب بالفعل" };
     }
 
-    // Only the requester can resolve (not the helper)
+    revalidatePath("/volunteer/dashboard");
+    return { success: true };
+}
+
+export async function resolveHelpRequest(
+    requestId: string
+): Promise<VolunteerActionResult> {
+    const { user } = await requireVolunteer();
+
+    const request = await db.helpRequest.findUnique({
+        where: { id: requestId },
+        select: { requesterId: true, status: true },
+    });
+
+    if (!request) {
+        return { success: false, error: "طلب المساعدة غير موجود" };
+    }
+
     if (request.requesterId !== user.id && user.role !== "ADMIN") {
-        return { success: false, error: "فقط صاحب الطلب يمكنه إغلاقه" }
+        return { success: false, error: "فقط صاحب الطلب يمكنه إغلاقه" };
+    }
+
+    if (request.status !== "PENDING" && request.status !== "ACCEPTED") {
+        return { success: false, error: "تم إغلاق هذا الطلب بالفعل" };
     }
 
     await db.helpRequest.update({
         where: { id: requestId },
-        data: { status: "RESOLVED" }
-    })
+        data: { status: "RESOLVED" },
+    });
 
-    revalidatePath("/volunteer/dashboard")
-    return { success: true }
+    revalidatePath("/volunteer/dashboard");
+    return { success: true };
 }
 
-// Cancel a help request
-export async function cancelHelpRequest(requestId: string) {
-    const { user } = await verifyVolunteer()
+export async function cancelHelpRequest(
+    requestId: string
+): Promise<VolunteerActionResult> {
+    const { user } = await requireVolunteer();
 
     const request = await db.helpRequest.findUnique({
-        where: { id: requestId }
-    })
+        where: { id: requestId },
+        select: { requesterId: true, status: true },
+    });
 
     if (!request) {
-        return { success: false, error: "طلب المساعدة غير موجود" }
+        return { success: false, error: "طلب المساعدة غير موجود" };
     }
 
-    // Only requester can cancel
     if (request.requesterId !== user.id && user.role !== "ADMIN") {
-        return { success: false, error: "فقط صاحب الطلب يمكنه إلغاءه" }
+        return { success: false, error: "فقط صاحب الطلب يمكنه إلغاءه" };
+    }
+
+    if (request.status !== "PENDING" && request.status !== "ACCEPTED") {
+        return { success: false, error: "لا يمكن إلغاء هذا الطلب في حالته الحالية" };
     }
 
     await db.helpRequest.update({
         where: { id: requestId },
-        data: { status: "CANCELLED" }
-    })
+        data: { status: "CANCELLED" },
+    });
 
-    revalidatePath("/volunteer/dashboard")
-    return { success: true }
+    revalidatePath("/volunteer/dashboard");
+    return { success: true };
 }

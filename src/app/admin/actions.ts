@@ -1,94 +1,133 @@
-"use server"
+"use server";
 
-import { auth } from "@/auth"
-import { db } from "@/lib/db"
-import { DonationStatus } from "@prisma/client"
-import { revalidatePath } from "next/cache"
+import { revalidatePath } from "next/cache";
+import { DonationStatus, Prisma } from "@prisma/client";
+import { db } from "@/lib/db";
+import {
+    ACTIVE_DONATION_STATUSES,
+    MAX_BENEFICIARY_IMPORT_BYTES,
+    MAX_BENEFICIARY_IMPORT_ROWS,
+} from "@/lib/constants";
+import { requireAdmin } from "@/lib/guards";
+import {
+    beneficiaryImportItemSchema,
+    isValidEgyptianPhone,
+    MAX_LENGTHS,
+    normalizePhone,
+    updateDonationSchema,
+    userRoleSchema,
+} from "@/lib/validation";
 
-// Verify admin helper
-async function verifyAdmin() {
-    const session = await auth()
-    if (session?.user?.role !== "ADMIN") {
-        throw new Error("Unauthorized")
-    }
+export type ActionResult =
+    | { success: true }
+    | { success: false; error: string };
 
-    const dbUser = await db.user.findUnique({
-        where: { id: session.user.id },
-        select: { role: true, name: true }
-    })
-
-    if (!dbUser || dbUser.role !== "ADMIN") {
-        throw new Error("Unauthorized")
-    }
-
-    return { session, adminName: dbUser.name }
-}
-
-// Update donation with proper validation
 interface UpdateDonationData {
-    status: DonationStatus
-    volunteerId: string | null
-    adminNotes: string | null
+    status: DonationStatus;
+    volunteerId: string | null;
+    adminNotes: string | null;
 }
 
-export async function updateDonation(id: string, data: UpdateDonationData) {
-    await verifyAdmin()
+const VOLUNTEER_CLEAR_FIELDS = {
+    nationalId: null,
+    vehicleType: null,
+    addressText: null,
+    zone: null,
+    gender: null,
+    dateOfBirth: null,
+} as const;
 
-    // Get current donation to check delivery method and volunteer
+async function updateUserOrError(
+    userId: string,
+    data: Prisma.UserUpdateInput,
+    fallbackError: string
+): Promise<ActionResult> {
+    try {
+        await db.user.update({ where: { id: userId }, data });
+        return { success: true };
+    } catch (error) {
+        if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === "P2025"
+        ) {
+            return { success: false, error: "المستخدم غير موجود" };
+        }
+        console.error(fallbackError, error);
+        return { success: false, error: fallbackError };
+    }
+}
+
+export async function updateDonation(
+    id: string,
+    data: UpdateDonationData
+): Promise<ActionResult> {
+    await requireAdmin();
+
+    const parsed = updateDonationSchema.safeParse({ id, ...data });
+    if (!parsed.success) {
+        return { success: false, error: "بيانات التحديث غير صالحة" };
+    }
+
+    const { status, volunteerId, adminNotes } = parsed.data;
+
     const donation = await db.donation.findUnique({
         where: { id },
         select: {
-            deliveryMethod: true,
-            status: true,
             volunteerId: true,
-            volunteer: {
-                select: { name: true }
-            }
-        }
-    })
+            volunteer: { select: { id: true, name: true, role: true } },
+        },
+    });
 
     if (!donation) {
-        throw new Error("Donation not found")
+        return { success: false, error: "التبرع غير موجود" };
     }
 
-    let finalStatus = data.status
-    let finalVolunteerId = data.volunteerId
-    let deliveredByName: string | null = null
+    let finalStatus: DonationStatus = status;
+    let finalVolunteerId: string | null = volunteerId;
+    let deliveredByName: string | undefined;
 
-    // Statuses that REQUIRE a volunteer to be connected
-    const statusesRequiringVolunteer: DonationStatus[] = ["ASSIGNED", "COLLECTED", "OUT_FOR_DELIVERY"]
-
-    // Statuses where volunteer should be DISCONNECTED
-    const statusesWithoutVolunteer: DonationStatus[] = ["PENDING", "COMPLETED", "CANCELLED"]
-
-    // If completing an order, save who delivered it
-    if (data.status === "COMPLETED") {
-        // Save the volunteer's name who delivered the order
-        if (donation.volunteer?.name) {
-            deliveredByName = donation.volunteer.name
-        } else if (data.volunteerId) {
-            // If there's a new volunteer assigned, get their name
-            const volunteer = await db.user.findUnique({
-                where: { id: data.volunteerId },
-                select: { name: true }
-            })
-            if (volunteer?.name) {
-                deliveredByName = volunteer.name
+    if (status === "COMPLETED") {
+        // Keep volunteerId linked for delivery history; active queues already filter by status.
+        if (volunteerId) {
+            const volunteer =
+                donation.volunteer?.id === volunteerId
+                    ? donation.volunteer
+                    : await db.user.findUnique({
+                          where: { id: volunteerId },
+                          select: { id: true, name: true, role: true },
+                      });
+            if (volunteer) {
+                if (volunteer.role !== "VOLUNTEER" && volunteer.role !== "ADMIN") {
+                    return { success: false, error: "المتطوع المحدد غير صالح" };
+                }
+                finalVolunteerId = volunteer.id;
+                deliveredByName = volunteer.name;
+            } else {
+                finalVolunteerId = donation.volunteerId;
+                deliveredByName = donation.volunteer?.name;
+            }
+        } else {
+            finalVolunteerId = donation.volunteerId;
+            deliveredByName = donation.volunteer?.name;
+        }
+    } else if (status === "PENDING" || status === "CANCELLED") {
+        finalVolunteerId = null;
+    } else if (ACTIVE_DONATION_STATUSES.includes(status)) {
+        if (!volunteerId) {
+            finalStatus = "PENDING";
+            finalVolunteerId = null;
+        } else {
+            const volunteer =
+                donation.volunteer?.id === volunteerId
+                    ? donation.volunteer
+                    : await db.user.findUnique({
+                          where: { id: volunteerId },
+                          select: { id: true, role: true },
+                      });
+            if (!volunteer || (volunteer.role !== "VOLUNTEER" && volunteer.role !== "ADMIN")) {
+                return { success: false, error: "المتطوع المحدد غير صالح" };
             }
         }
-    }
-
-    // For statuses that don't need a volunteer, always disconnect
-    if (statusesWithoutVolunteer.includes(data.status)) {
-        finalVolunteerId = null
-    }
-
-    // If setting a status that requires volunteer but no volunteer provided
-    if (statusesRequiringVolunteer.includes(data.status) && !data.volunteerId) {
-        // Revert to PENDING if no volunteer is available
-        finalStatus = "PENDING"
-        // Make sure volunteer is null for these reverted statuses too
-        finalVolunteerId = null
     }
 
     await db.donation.update({
@@ -96,270 +135,278 @@ export async function updateDonation(id: string, data: UpdateDonationData) {
         data: {
             status: finalStatus,
             volunteerId: finalVolunteerId,
-            adminNotes: data.adminNotes,
-            ...(deliveredByName && { deliveredByName })
+            adminNotes: adminNotes || null,
+            ...(deliveredByName ? { deliveredByName } : {}),
+        },
+    });
+
+    revalidatePath("/admin");
+    revalidatePath("/volunteer/dashboard");
+    return { success: true };
+}
+
+export async function blockPhone(
+    phone: string,
+    reason?: string
+): Promise<ActionResult> {
+    const { user, adminName } = await requireAdmin();
+    const normalizedPhone = normalizePhone(phone);
+
+    if (!isValidEgyptianPhone(normalizedPhone)) {
+        return { success: false, error: "رقم الهاتف غير صالح" };
+    }
+
+    const trimmedReason = reason?.trim().slice(0, MAX_LENGTHS.blockReason) || null;
+
+    if (normalizePhone(user.phone) === normalizedPhone) {
+        return { success: false, error: "لا يمكنك حظر رقمك الخاص" };
+    }
+
+    try {
+        await db.blockedPhone.create({
+            data: {
+                phone: normalizedPhone,
+                reason: trimmedReason,
+                blockedBy: adminName,
+            },
+        });
+    } catch (error) {
+        if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === "P2002"
+        ) {
+            return { success: false, error: "هذا الرقم محظور بالفعل" };
         }
-    })
+        console.error("Error blocking phone:", error);
+        return { success: false, error: "حدث خطأ أثناء حظر الرقم" };
+    }
 
-    revalidatePath("/admin")
-    revalidatePath("/volunteer/dashboard")
+    revalidatePath("/admin");
+    return { success: true };
 }
 
-// Block a phone number
-export async function blockPhone(phone: string, reason?: string) {
-    const { session, adminName } = await verifyAdmin()
+export async function unblockPhone(phone: string): Promise<ActionResult> {
+    await requireAdmin();
+    const normalizedPhone = normalizePhone(phone);
 
-    // Normalize phone number
-    const normalizedPhone = phone.replace(/\s/g, "")
-
-    // Get admin's phone number to prevent self-blocking
-    const adminUser = await db.user.findUnique({
-        where: { id: session.user.id },
-        select: { phone: true }
-    })
-
-    if (adminUser?.phone?.replace(/\s/g, "") === normalizedPhone) {
-        return { success: false, error: "لا يمكنك حظر رقمك الخاص" }
-    }
-
-    // Check if already blocked
-    const existing = await db.blockedPhone.findUnique({
-        where: { phone: normalizedPhone }
-    })
-
-    if (existing) {
-        return { success: false, error: "هذا الرقم محظور بالفعل" }
-    }
-
-    await db.blockedPhone.create({
-        data: {
-            phone: normalizedPhone,
-            reason: reason || null,
-            blockedBy: adminName
+    try {
+        await db.blockedPhone.delete({
+            where: { phone: normalizedPhone },
+        });
+    } catch (error) {
+        if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === "P2025"
+        ) {
+            return { success: false, error: "هذا الرقم غير محظور" };
         }
-    })
-
-    revalidatePath("/admin")
-    return { success: true }
-}
-
-// Unblock a phone number
-export async function unblockPhone(phone: string) {
-    await verifyAdmin()
-
-    const normalizedPhone = phone.replace(/\s/g, "")
-
-    await db.blockedPhone.delete({
-        where: { phone: normalizedPhone }
-    })
-
-    revalidatePath("/admin")
-    return { success: true }
-}
-
-// Check if phone is blocked (used in donate action)
-export async function isPhoneBlocked(phone: string): Promise<boolean> {
-    const normalizedPhone = phone.replace(/\s/g, "")
-
-    const blocked = await db.blockedPhone.findUnique({
-        where: { phone: normalizedPhone }
-    })
-
-    return !!blocked
-}
-
-// Approve a volunteer request
-export async function approveVolunteer(userId: string) {
-    await verifyAdmin()
-
-    await db.user.update({
-        where: { id: userId },
-        data: { role: "VOLUNTEER" }
-    })
-
-    revalidatePath("/admin")
-    return { success: true }
-}
-
-// Reject a volunteer request (reset to USER)
-export async function rejectVolunteer(userId: string) {
-    await verifyAdmin()
-
-    await db.user.update({
-        where: { id: userId },
-        data: {
-            role: "USER",
-            nationalId: null,
-            vehicleType: null,
-            addressText: null,
-            zone: null,
-            gender: null,
-            dateOfBirth: null
-        }
-    })
-
-    revalidatePath("/admin")
-    return { success: true }
-}
-
-// Change user role
-export async function changeUserRole(userId: string, newRole: string) {
-    const { session } = await verifyAdmin()
-
-    // Prevent changing own role
-    if (userId === session.user.id) {
-        return { success: false, error: "لا يمكنك تغيير دورك الخاص" }
+        console.error("Error unblocking phone:", error);
+        return { success: false, error: "حدث خطأ أثناء إلغاء الحظر" };
     }
 
-    // Validate role
-    const validRoles = ["USER", "PENDING_VOLUNTEER", "VOLUNTEER", "ADMIN"]
-    if (!validRoles.includes(newRole)) {
-        return { success: false, error: "دور غير صالح" }
-    }
-
-    // If demoting from volunteer, clear volunteer fields
-    const clearVolunteerFields = newRole === "USER" ? {
-        nationalId: null,
-        vehicleType: null,
-        addressText: null,
-        zone: null,
-        gender: null,
-        dateOfBirth: null
-    } : {}
-
-    await db.user.update({
-        where: { id: userId },
-        data: {
-            role: newRole,
-            ...clearVolunteerFields
-        }
-    })
-
-    revalidatePath("/admin")
-    return { success: true }
+    revalidatePath("/admin");
+    return { success: true };
 }
 
-// Delete user (only for admins)
-export async function deleteUser(userId: string) {
-    const { session } = await verifyAdmin()
+export async function approveVolunteer(userId: string): Promise<ActionResult> {
+    await requireAdmin();
 
-    // Prevent deleting own account
-    if (userId === session.user.id) {
-        return { success: false, error: "لا يمكنك حذف حسابك الخاص" }
-    }
+    const result = await updateUserOrError(
+        userId,
+        { role: "VOLUNTEER" },
+        "حدث خطأ أثناء قبول المتطوع"
+    );
+    if (!result.success) return result;
 
-    await db.user.delete({
-        where: { id: userId }
-    })
-
-    revalidatePath("/admin")
-    return { success: true }
+    revalidatePath("/admin");
+    revalidatePath("/volunteer/pending");
+    return result;
 }
 
-// Get system settings
-export async function getSystemSettings() {
-    // Get or create settings
-    let settings = await db.systemSettings.findUnique({
-        where: { id: "main" }
-    })
+export async function rejectVolunteer(userId: string): Promise<ActionResult> {
+    await requireAdmin();
 
-    if (!settings) {
-        settings = await db.systemSettings.create({
-            data: { id: "main" }
-        })
-    }
+    const result = await updateUserOrError(
+        userId,
+        { role: "USER", ...VOLUNTEER_CLEAR_FIELDS },
+        "حدث خطأ أثناء رفض الطلب"
+    );
+    if (!result.success) return result;
 
-    return settings
+    revalidatePath("/admin");
+    revalidatePath("/volunteer/pending");
+    return result;
 }
 
-// Toggle volunteer dashboard open/closed
-export async function toggleVolunteerDashboard(open: boolean) {
-    const { adminName } = await verifyAdmin()
+export async function changeUserRole(
+    userId: string,
+    newRole: string
+): Promise<ActionResult> {
+    const { user } = await requireAdmin();
+
+    if (userId === user.id) {
+        return { success: false, error: "لا يمكنك تغيير دورك الخاص" };
+    }
+
+    const parsedRole = userRoleSchema.safeParse(newRole);
+    if (!parsedRole.success) {
+        return { success: false, error: "دور غير صالح" };
+    }
+
+    const result = await updateUserOrError(
+        userId,
+        {
+            role: parsedRole.data,
+            ...(parsedRole.data === "USER" ? VOLUNTEER_CLEAR_FIELDS : {}),
+        },
+        "حدث خطأ أثناء تغيير الدور"
+    );
+    if (!result.success) return result;
+
+    revalidatePath("/admin");
+    return result;
+}
+
+export async function toggleVolunteerDashboard(open: boolean): Promise<ActionResult> {
+    const { adminName } = await requireAdmin();
 
     await db.systemSettings.upsert({
         where: { id: "main" },
         create: {
             id: "main",
-            volunteerDashOpen: open,
-            updatedBy: adminName
+            volunteerDashOpen: Boolean(open),
+            updatedBy: adminName,
         },
         update: {
-            volunteerDashOpen: open,
-            updatedBy: adminName
-        }
-    })
+            volunteerDashOpen: Boolean(open),
+            updatedBy: adminName,
+        },
+    });
 
-    revalidatePath("/admin")
-    revalidatePath("/volunteer/dashboard")
-    return { success: true }
+    revalidatePath("/admin");
+    revalidatePath("/volunteer/dashboard");
+    return { success: true };
 }
 
-// Import beneficiaries from JSON
-export async function importBeneficiaries(jsonData: string) {
-    await verifyAdmin()
+export type ImportBeneficiariesResult =
+    | { success: true; count: number; skipped: number }
+    | { success: false; error: string };
 
-    try {
-        const beneficiaries = JSON.parse(jsonData)
+export async function importBeneficiaries(
+    jsonData: string
+): Promise<ImportBeneficiariesResult> {
+    await requireAdmin();
 
-        if (!Array.isArray(beneficiaries)) {
-            return { success: false, error: "صيغة JSON غير صحيحة: يجب أن تكون مصفوفة" }
-        }
-
-        let count = 0
-        let skipped = 0
-
-        for (const b of beneficiaries) {
-            // Validate required fields
-            if (!b.name || !b.phoneNumber || !b.zone || !b.address) {
-                skipped++
-                continue
-            }
-
-            // Normalize phone
-            const phone = String(b.phoneNumber).replace(/\s/g, "")
-
-            try {
-                // Check if beneficiary exists by phone
-                const existing = await db.beneficiary.findFirst({
-                    where: { phone: phone }
-                })
-
-                if (existing) {
-                    // Update existing beneficiary
-                    await db.beneficiary.update({
-                        where: { id: existing.id },
-                        data: {
-                            name: b.name,
-                            zone: b.zone,
-                            address: b.address,
-                            familyMembers: Number(b.familyMembers) || 1,
-                            isActive: true
-                        }
-                    })
-                } else {
-                    // Create new beneficiary
-                    await db.beneficiary.create({
-                        data: {
-                            name: b.name,
-                            phone: phone,
-                            zone: b.zone,
-                            address: b.address,
-                            familyMembers: Number(b.familyMembers) || 1,
-                            isActive: true
-                        }
-                    })
-                }
-                count++
-            } catch (err) {
-                console.error(`Failed to import beneficiary ${b.name}:`, err)
-                skipped++
-            }
-        }
-
-        revalidatePath("/admin")
-        return { success: true, count, skipped }
-    } catch (error) {
-        console.error("Import error:", error)
-        return { success: false, error: "فشل في تحليل أو استيراد البيانات" }
+    if (Buffer.byteLength(jsonData, "utf8") > MAX_BENEFICIARY_IMPORT_BYTES) {
+        return { success: false, error: "حجم الملف يتجاوز الحد الأقصى المسموح (2 ميجابايت)" };
     }
+
+    let raw: unknown;
+    try {
+        raw = JSON.parse(jsonData);
+    } catch {
+        return { success: false, error: "صيغة JSON غير صحيحة" };
+    }
+
+    if (!Array.isArray(raw)) {
+        return { success: false, error: "صيغة JSON غير صحيحة: يجب أن تكون مصفوفة" };
+    }
+
+    if (raw.length > MAX_BENEFICIARY_IMPORT_ROWS) {
+        return {
+            success: false,
+            error: `عدد الصفوف يتجاوز الحد الأقصى (${MAX_BENEFICIARY_IMPORT_ROWS})`,
+        };
+    }
+
+    let skipped = 0;
+    const deduplicatedByPhone = new Map<
+        string,
+        { name: string; phone: string; zone: string; address: string; familyMembers: number }
+    >();
+
+    for (const item of raw) {
+        const parsed = beneficiaryImportItemSchema.safeParse(item);
+        if (!parsed.success) {
+            skipped++;
+            continue;
+        }
+        const { name, phoneNumber: phone, zone, address, familyMembers } = parsed.data;
+        // Last valid entry wins when duplicate phones appear in the same upload.
+        deduplicatedByPhone.set(phone, { name, phone, zone, address, familyMembers });
+    }
+
+    const entries = Array.from(deduplicatedByPhone.values());
+    if (entries.length === 0) {
+        return { success: true, count: 0, skipped };
+    }
+
+    const existingRows = await db.beneficiary.findMany({
+        where: { phone: { in: entries.map((e) => e.phone) } },
+        select: { id: true, phone: true },
+    });
+
+    const existingByPhone = new Map<string, string>();
+    for (const row of existingRows) {
+        if (!existingByPhone.has(row.phone)) {
+            existingByPhone.set(row.phone, row.id);
+        }
+    }
+
+    const toCreate: {
+        name: string;
+        phone: string;
+        zone: string;
+        address: string;
+        familyMembers: number;
+        isActive: boolean;
+    }[] = [];
+    const toUpdate: {
+        id: string;
+        name: string;
+        zone: string;
+        address: string;
+        familyMembers: number;
+    }[] = [];
+
+    for (const entry of entries) {
+        const existingId = existingByPhone.get(entry.phone);
+        if (existingId) {
+            toUpdate.push({
+                id: existingId,
+                name: entry.name,
+                zone: entry.zone,
+                address: entry.address,
+                familyMembers: entry.familyMembers,
+            });
+        } else {
+            toCreate.push({ ...entry, isActive: true });
+        }
+    }
+
+    const operations: Prisma.PrismaPromise<unknown>[] = [];
+    if (toCreate.length > 0) {
+        operations.push(db.beneficiary.createMany({ data: toCreate }));
+    }
+    for (const row of toUpdate) {
+        operations.push(
+            db.beneficiary.update({
+                where: { id: row.id },
+                data: {
+                    name: row.name,
+                    zone: row.zone,
+                    address: row.address,
+                    familyMembers: row.familyMembers,
+                    isActive: true,
+                },
+            })
+        );
+    }
+
+    // Batch transaction avoids holding an interactive JS transaction open across
+    // hundreds of sequential round-trips.
+    await db.$transaction(operations);
+
+    revalidatePath("/admin");
+    return { success: true, count: toCreate.length + toUpdate.length, skipped };
 }

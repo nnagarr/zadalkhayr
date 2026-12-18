@@ -1,49 +1,32 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/constants";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    const baseUrl = 'https://zadalkhayr.org'
     return [
         {
-            url: baseUrl,
-            lastModified: new Date(),
-            changeFrequency: 'daily',
+            url: SITE_URL,
+            changeFrequency: "daily",
             priority: 1,
         },
         {
-            url: `${baseUrl}/donate`,
-            lastModified: new Date(),
-            changeFrequency: 'weekly',
+            url: `${SITE_URL}/donate`,
+            changeFrequency: "weekly",
+            priority: 0.9,
+        },
+        {
+            url: `${SITE_URL}/volunteer`,
+            changeFrequency: "weekly",
             priority: 0.8,
         },
         {
-            url: `${baseUrl}/volunteer`,
-            lastModified: new Date(),
-            changeFrequency: 'weekly',
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/contact`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
+            url: `${SITE_URL}/contact`,
+            changeFrequency: "monthly",
             priority: 0.5,
         },
         {
-            url: `${baseUrl}/terms`,
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
+            url: `${SITE_URL}/terms`,
+            changeFrequency: "yearly",
             priority: 0.3,
         },
-        {
-            url: `${baseUrl}/login`,
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
-            priority: 0.3,
-        },
-        {
-            url: `${baseUrl}/signup`,
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
-            priority: 0.3,
-        },
-    ]
+    ];
 }

@@ -4,8 +4,8 @@
     "description": "منصة لوجستية محلية لإدارة جمع الطعام من سكان مدينة السادات وتوزيعه على المحتاجين",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#0f172a",
-    "theme_color": "#0f172a",
+    "background_color": "#020617",
+    "theme_color": "#020617",
     "orientation": "portrait-primary",
     "dir": "rtl",
     "lang": "ar",
@@ -48,7 +48,7 @@
             "url": "/donate",
             "icons": [
                 {
-                    "src": "/logo/logoapp.png",
+                    "src": "/logo/icon-192.png",
                     "sizes": "192x192",
                     "type": "image/png"
                 }
@@ -61,7 +61,7 @@
             "url": "/contact",
             "icons": [
                 {
-                    "src": "/logo/logoapp.png",
+                    "src": "/logo/icon-192.png",
                     "sizes": "192x192",
                     "type": "image/png"
                 }

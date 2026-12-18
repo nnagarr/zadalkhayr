@@ -1,151 +1,178 @@
-'use server'
+"use server";
 
-import { auth } from "@/auth"
-import { db } from "@/lib/db"
-import { revalidatePath } from "next/cache"
-import { z } from "zod"
-import bcrypt from "bcryptjs"
-import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit"
-
-const profileSchema = z.object({
-    name: z.string().min(2, "يجب أن يتكون الاسم من حرفين على الأقل"),
-})
-
-const passwordSchema = z.object({
-    currentPassword: z.string().min(1, "كلمة المرور الحالية مطلوبة"),
-    newPassword: z.string().min(6, "يجب أن تتكون كلمة المرور الجديدة من 6 أحرف على الأقل"),
-    confirmPassword: z.string().min(1, "تأكيد كلمة المرور مطلوب"),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-    message: "كلمة المرور غير متطابقة",
-    path: ["confirmPassword"],
-})
-
-const volunteerSchema = z.object({
-    vehicleType: z.enum(["CAR", "MOTORCYCLE", "BICYCLE"]),
-    zone: z.string().min(1, "المنطقة مطلوبة"),
-    addressText: z.string().min(5, "العنوان التفصيلي مطلوب"),
-})
+import bcrypt from "bcryptjs";
+import { revalidatePath } from "next/cache";
+import { db } from "@/lib/db";
+import { AuthGuardError, requireUser } from "@/lib/guards";
+import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import {
+    BCRYPT_ROUNDS,
+    passwordChangeSchema,
+    profileUpdateSchema,
+    volunteerProfileSchema,
+} from "@/lib/validation";
 
 export type ProfileFormState = {
-    error?: string | {
-        name?: string[];
-        currentPassword?: string[];
-        newPassword?: string[];
-        confirmPassword?: string[];
-        vehicleType?: string[];
-        zone?: string[];
-        addressText?: string[];
-    };
+    error?:
+        | string
+        | {
+              name?: string[];
+              currentPassword?: string[];
+              newPassword?: string[];
+              confirmPassword?: string[];
+              vehicleType?: string[];
+              zone?: string[];
+              addressText?: string[];
+          };
     success?: string;
+};
+
+function handleGuardError(error: unknown): ProfileFormState {
+    if (error instanceof AuthGuardError) {
+        return {
+            error:
+                error.message === "Account is blocked"
+                    ? "عذراً، هذا الحساب محظور."
+                    : "غير مصرح لك",
+        };
+    }
+    throw error;
 }
 
-export async function updateProfile(prevState: ProfileFormState, formData: FormData): Promise<ProfileFormState> {
-    const session = await auth()
-    if (!session?.user?.id) return { error: "غير مصرح لك" }
+export async function updateProfile(
+    _prevState: ProfileFormState,
+    formData: FormData
+): Promise<ProfileFormState> {
+    let userId: string;
+    try {
+        const { user } = await requireUser();
+        userId = user.id;
+    } catch (error) {
+        return handleGuardError(error);
+    }
 
-    const validatedFields = profileSchema.safeParse({
+    const validatedFields = profileUpdateSchema.safeParse({
         name: formData.get("name"),
-    })
+    });
 
     if (!validatedFields.success) {
-        return { error: validatedFields.error.flatten().fieldErrors }
+        return { error: validatedFields.error.flatten().fieldErrors };
     }
 
     try {
         await db.user.update({
-            where: { id: session.user.id },
-            data: { name: validatedFields.data.name }
-        })
-        revalidatePath("/profile")
-        return { success: "تم تحديث الملف الشخصي بنجاح" }
+            where: { id: userId },
+            data: { name: validatedFields.data.name },
+        });
+        revalidatePath("/profile");
+        revalidatePath("/", "layout");
+        return { success: "تم تحديث الملف الشخصي بنجاح" };
     } catch (error) {
-        return { error: "حدث خطأ أثناء التحديث" }
+        console.error("Error updating profile:", error);
+        return { error: "حدث خطأ أثناء التحديث" };
     }
 }
 
-export async function changePassword(prevState: ProfileFormState, formData: FormData): Promise<ProfileFormState> {
-    const session = await auth()
-    if (!session?.user?.id) return { error: "غير مصرح لك" }
-
-    // Rate limiting
-    const rateLimitResult = checkRateLimit(session.user.id, "passwordChange", RATE_LIMITS.passwordChange);
-    if (!rateLimitResult.success) {
-        return { error: `تم تجاوز الحد المسموح. يرجى المحاولة بعد ${Math.ceil(rateLimitResult.resetInSeconds / 60)} دقيقة` }
+export async function changePassword(
+    _prevState: ProfileFormState,
+    formData: FormData
+): Promise<ProfileFormState> {
+    let userId: string;
+    try {
+        const { user } = await requireUser();
+        userId = user.id;
+    } catch (error) {
+        return handleGuardError(error);
     }
 
-    const validatedFields = passwordSchema.safeParse(Object.fromEntries(formData))
+    const rateLimitResult = checkRateLimit(
+        userId,
+        "passwordChange",
+        RATE_LIMITS.passwordChange
+    );
+    if (!rateLimitResult.success) {
+        return {
+            error: `تم تجاوز الحد المسموح. يرجى المحاولة بعد ${Math.ceil(rateLimitResult.resetInSeconds / 60)} دقيقة`,
+        };
+    }
+
+    const validatedFields = passwordChangeSchema.safeParse({
+        currentPassword: formData.get("currentPassword"),
+        newPassword: formData.get("newPassword"),
+        confirmPassword: formData.get("confirmPassword"),
+    });
 
     if (!validatedFields.success) {
-        return { error: validatedFields.error.flatten().fieldErrors }
+        return { error: validatedFields.error.flatten().fieldErrors };
     }
 
-    const { currentPassword, newPassword } = validatedFields.data
+    const { currentPassword, newPassword } = validatedFields.data;
 
     try {
         const user = await db.user.findUnique({
-            where: { id: session.user.id }
-        })
+            where: { id: userId },
+            select: { password: true },
+        });
 
-        if (!user || !user.password) {
-            return {
-                error: "المستخدم غير موجود"
-            }
+        if (!user?.password) {
+            return { error: "المستخدم غير موجود" };
         }
 
-        const isValid = await bcrypt.compare(currentPassword, user.password)
+        const isValid = await bcrypt.compare(currentPassword, user.password);
         if (!isValid) {
-            return { error: { currentPassword: ["كلمة المرور الحالية غير صحيحة"] } }
+            return { error: { currentPassword: ["كلمة المرور الحالية غير صحيحة"] } };
         }
 
-        const hashedPassword = await bcrypt.hash(newPassword, 10)
+        const hashedPassword = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
         await db.user.update({
-            where: { id: session.user.id },
-            data: { password: hashedPassword }
-        })
+            where: { id: userId },
+            data: { password: hashedPassword },
+        });
 
-        revalidatePath("/profile")
-        return { success: "تم تغيير كلمة المرور بنجاح" }
+        revalidatePath("/profile");
+        return { success: "تم تغيير كلمة المرور بنجاح" };
     } catch (error) {
-        return { error: "حدث خطأ أثناء تغيير كلمة المرور" }
+        console.error("Error changing password:", error);
+        return { error: "حدث خطأ أثناء تغيير كلمة المرور" };
     }
 }
 
-export async function updateVolunteerProfile(prevState: ProfileFormState, formData: FormData): Promise<ProfileFormState> {
-    const session = await auth()
-    if (!session?.user?.id) return { error: "غير مصرح لك" }
-
-    const user = await db.user.findUnique({
-        where: { id: session.user.id },
-        select: { role: true }
-    })
-
-    // Verify user exists but don't restrict by role
-    if (!user) {
-        return { error: "المستخدم غير موجود" }
+export async function updateVolunteerProfile(
+    _prevState: ProfileFormState,
+    formData: FormData
+): Promise<ProfileFormState> {
+    let userId: string;
+    try {
+        const { user } = await requireUser();
+        userId = user.id;
+    } catch (error) {
+        return handleGuardError(error);
     }
 
-    const validatedFields = volunteerSchema.safeParse({
+    const validatedFields = volunteerProfileSchema.safeParse({
         vehicleType: formData.get("vehicleType"),
         zone: formData.get("zone"),
         addressText: formData.get("addressText"),
-    })
+    });
 
     if (!validatedFields.success) {
-        return { error: validatedFields.error.flatten().fieldErrors }
+        return { error: validatedFields.error.flatten().fieldErrors };
     }
 
     try {
         await db.user.update({
-            where: { id: session.user.id },
+            where: { id: userId },
             data: {
-                vehicleType: validatedFields.data.vehicleType as any,
-                zone: validatedFields.data.zone as any,
-                addressText: validatedFields.data.addressText
-            }
-        })
-        revalidatePath("/profile")
-        return { success: "تم تحديث البيانات بنجاح" }
+                vehicleType: validatedFields.data.vehicleType,
+                zone: validatedFields.data.zone,
+                addressText: validatedFields.data.addressText,
+            },
+        });
+        revalidatePath("/profile");
+        revalidatePath("/volunteer/dashboard");
+        return { success: "تم تحديث البيانات بنجاح" };
     } catch (error) {
-        return { error: "حدث خطأ أثناء تحديث بيانات التطوع" }
+        console.error("Error updating volunteer profile:", error);
+        return { error: "حدث خطأ أثناء تحديث بيانات التطوع" };
     }
 }
