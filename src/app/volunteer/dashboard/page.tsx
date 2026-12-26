@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CheckCircle2, ClipboardList, Clock, Home, Package, Users } from "lucide-react";
+import { CheckCircle2, ClipboardList, Clock, Home, Package } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { StatCard } from "@/components/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -139,53 +139,40 @@ export default async function VolunteerDashboardPage() {
             label: "طلبات اليوم",
             value: todayDonationsCount,
             icon: Clock,
-            iconClass: "bg-amber-500/20 text-amber-400",
         },
         {
             label: "الطلبات النشطة",
             value: activeOrders.length,
             icon: ClipboardList,
-            iconClass: "bg-blue-500/20 text-blue-400",
         },
         {
             label: "الطلبات المكتملة",
             value: completedDonationsCount,
             icon: CheckCircle2,
-            iconClass: "bg-green-500/20 text-green-400",
         },
         {
             label: "إجمالي الطلبات",
             value: totalDonationsCount,
             icon: Package,
-            iconClass: "bg-teal-500/20 text-teal-400",
         },
     ];
 
     return (
-        <PageShell glow="teal" containerClassName="py-6 md:py-8">
+        <PageShell containerClassName="py-8 md:py-12">
             {/* Header */}
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl md:rounded-3xl border border-white/10 p-4 md:p-6 mb-4 md:mb-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3 md:gap-4">
-                        <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-teal-500 to-blue-600 rounded-xl md:rounded-2xl flex items-center justify-center shadow-lg shadow-teal-500/20 shrink-0">
-                            <Users className="w-6 h-6 md:w-7 md:h-7 text-white" aria-hidden="true" />
-                        </div>
-                        <div>
-                            <h1 className="text-xl md:text-2xl font-bold text-white">لوحة التحكم</h1>
-                            <p className="text-sm md:text-base text-white/60">
-                                أهلاً بك{" "}
-                                <span className="text-teal-400 font-medium">{user.name}</span>
-                            </p>
-                        </div>
+            <div className="bg-surface rounded-[14px] border border-line p-5 md:p-6 mb-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-h2 text-ink">لوحة المتطوعين</h1>
+                        <p className="text-body text-ink-2 mt-1">
+                            أهلاً بك <span className="text-ink font-semibold">{user.name}</span>
+                        </p>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Badge variant="teal" size="lg">
-                            <span className="w-2 h-2 bg-teal-400 rounded-full animate-pulse" aria-hidden="true" />
-                            متطوع نشط
-                        </Badge>
+                        <Badge variant="teal">متطوع</Badge>
                         <Button asChild variant="outline" size="icon" aria-label="العودة للرئيسية">
                             <Link href="/">
-                                <Home className="w-5 h-5" aria-hidden="true" />
+                                <Home className="size-5" aria-hidden="true" />
                             </Link>
                         </Button>
                     </div>
@@ -193,14 +180,13 @@ export default async function VolunteerDashboardPage() {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-4 md:mb-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
                 {stats.map((stat) => (
                     <StatCard
                         key={stat.label}
                         label={stat.label}
                         value={stat.value}
                         icon={stat.icon}
-                        iconClass={stat.iconClass}
                     />
                 ))}
             </div>

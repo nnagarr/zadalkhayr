@@ -6,9 +6,7 @@ import {
     Ban,
     CheckCircle2,
     Clock,
-    Heart,
     Package,
-    ShieldCheck,
     Users,
 } from "lucide-react";
 import { FeedbackBanner, type FeedbackMessage } from "@/components/feedback-banner";
@@ -120,131 +118,94 @@ export function AdminDashboard({
         {
             label: "إجمالي التبرعات",
             value: stats.donationsCount,
-            valueClass: "text-white",
+            valueClass: "text-ink",
             icon: Package,
-            iconClass: "bg-blue-500/20 text-blue-400",
         },
         {
             label: "قيد الانتظار",
             value: stats.pendingDonations,
-            valueClass: "text-yellow-400",
+            valueClass: "text-brand-strong",
             icon: Clock,
-            iconClass: "bg-yellow-500/20 text-yellow-400",
         },
         {
             label: "تبرعات اليوم",
             value: stats.todayDonations,
-            valueClass: "text-green-400",
+            valueClass: "text-success",
             icon: CheckCircle2,
-            iconClass: "bg-green-500/20 text-green-400",
         },
         {
             label: "طلبات التطوع",
             value: stats.pendingVolunteersCount,
-            valueClass: "text-teal-400",
+            valueClass: "text-ink",
             icon: Users,
-            iconClass: "bg-teal-500/20 text-teal-400",
         },
         {
             label: "مستخدمون محظورون",
             value: blockedPhonesCount,
-            valueClass: "text-red-400",
+            valueClass: "text-danger",
             icon: Ban,
-            iconClass: "bg-red-500/20 text-red-400",
-            spanClass: "col-span-2 md:col-span-1",
+            spanClass: "col-span-2 lg:col-span-1",
         },
     ];
 
     const tabs: {
         id: AdminTab;
-        desktopLabel: string;
-        mobileLabel: string;
-        icon: React.ComponentType<{ className?: string }>;
-        activeClass: string;
+        label: string;
+        count?: number;
     }[] = [
-        {
-            id: "donations",
-            desktopLabel: `التبرعات (${stats.donationsCount})`,
-            mobileLabel: "التبرعات",
-            icon: Package,
-            activeClass: "bg-amber-500 text-slate-950 font-bold shadow-lg shadow-amber-500/20 border-b-2 border-slate-950/30",
-        },
-        {
-            id: "volunteers",
-            desktopLabel: `طلبات التطوع (${pendingVolunteers.length})`,
-            mobileLabel: "التطوع",
-            icon: CheckCircle2,
-            activeClass: "bg-amber-500 text-slate-950 font-bold shadow-lg shadow-amber-500/20 border-b-2 border-slate-950/30",
-        },
-        {
-            id: "users",
-            desktopLabel: `المستخدمين (${stats.usersCount})`,
-            mobileLabel: "المستخدمين",
-            icon: Users,
-            activeClass: "bg-amber-500 text-slate-950 font-bold shadow-lg shadow-amber-500/20 border-b-2 border-slate-950/30",
-        },
-        {
-            id: "beneficiaries",
-            desktopLabel: "المستفيدين",
-            mobileLabel: "المستفيدين",
-            icon: Heart,
-            activeClass: "bg-pink-600 text-white font-bold shadow-lg shadow-pink-500/20 border-b-2 border-white/60",
-        },
+        { id: "donations", label: "التبرعات", count: stats.donationsCount },
+        { id: "volunteers", label: "طلبات التطوع", count: pendingVolunteers.length },
+        { id: "users", label: "المستخدمين", count: stats.usersCount },
+        { id: "beneficiaries", label: "المستفيدين" },
     ];
 
     return (
-        <PageShell glow="amber" containerClassName="py-6 md:py-8 pb-24 md:pb-8">
+        <PageShell containerClassName="py-8 md:py-12">
             {/* Header */}
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl md:rounded-3xl border border-white/10 p-4 md:p-6 mb-4 md:mb-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 md:gap-4">
-                        <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl md:rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-                            <ShieldCheck className="w-6 h-6 md:w-7 md:h-7 text-white" aria-hidden="true" />
-                        </div>
-                        <div>
-                            <h1 className="text-xl md:text-2xl font-bold text-white">
-                                لوحة التحكم
-                            </h1>
-                            <p className="text-sm md:text-base text-white/60">
-                                أهلاً بك{" "}
-                                <span className="text-amber-400 font-medium">{userName}</span>
-                            </p>
-                        </div>
+            <div className="bg-surface rounded-[14px] border border-line p-5 md:p-6 mb-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h1 className="text-h2 text-ink">لوحة التحكم</h1>
+                        <p className="text-body text-ink-2 mt-1">
+                            أهلاً بك <span className="text-ink font-semibold">{userName}</span>
+                        </p>
                     </div>
-                    <Badge variant="amber" size="lg" className="self-start md:self-auto">
-                        <span className="w-2 h-2 bg-amber-400 rounded-full animate-pulse" aria-hidden="true" />
+                    <Badge variant="amber" className="self-start sm:self-auto">
                         مدير النظام
                     </Badge>
                 </div>
 
                 {/* System Toggle Control */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-4 pt-4 border-t border-white/10">
-                    <div className="flex items-center gap-4">
-                        <span className="text-sm text-white/75">لوحة المتطوعين:</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-5 pt-5 border-t border-line">
+                    <div className="flex items-center justify-between sm:justify-start gap-4 w-full sm:w-auto">
+                        <label
+                            htmlFor="volunteer-dash-switch"
+                            className="text-small font-semibold text-ink cursor-pointer"
+                        >
+                            لوحة المتطوعين
+                        </label>
                         <div className="flex items-center gap-3">
                             <button
+                                id="volunteer-dash-switch"
                                 type="button"
                                 role="switch"
                                 aria-checked={isVolunteerDashOpen}
-                                aria-label="تبديل حالة لوحة المتطوعين"
                                 onClick={handleToggleSystem}
                                 disabled={isTogglingSystem}
-                                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${
-                                    isVolunteerDashOpen ? "bg-green-500" : "bg-red-500"
-                                }`}
                                 dir="ltr"
+                                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-transparent transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 disabled:opacity-45 ${
+                                    isVolunteerDashOpen ? "bg-success" : "bg-ink-3"
+                                }`}
                             >
                                 <span
-                                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg transition duration-200 ease-in-out ${
-                                        isVolunteerDashOpen
-                                            ? "translate-x-5"
-                                            : "translate-x-0.5"
+                                    className={`pointer-events-none inline-block size-5 transform rounded-full bg-surface transition-transform ${
+                                        isVolunteerDashOpen ? "translate-x-6" : "translate-x-1"
                                     }`}
                                 />
                             </button>
                             <span
-                                className={`text-sm font-semibold ${
-                                    isVolunteerDashOpen ? "text-green-400" : "text-red-400"
+                                className={`text-small font-semibold min-w-12 ${
+                                    isVolunteerDashOpen ? "text-success" : "text-ink-2"
                                 }`}
                             >
                                 {isTogglingSystem
@@ -256,14 +217,14 @@ export function AdminDashboard({
                         </div>
                     </div>
                     {systemSettings.updatedBy && (
-                        <span className="text-xs text-white/55">
+                        <span className="text-caption text-ink-3">
                             آخر تحديث: {systemSettings.updatedBy}
                         </span>
                     )}
                 </div>
 
                 {/* Refresh Controls */}
-                <div className="mt-4 pt-4 border-t border-white/10">
+                <div className="mt-4 pt-4 border-t border-line">
                     <RefreshControls showIntervalLabel />
                 </div>
             </div>
@@ -271,72 +232,50 @@ export function AdminDashboard({
             <FeedbackBanner feedback={feedback} onDismiss={dismissFeedback} />
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-5 md:gap-4 mb-4 md:mb-6">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 mb-6">
                 {statCards.map((card) => (
                     <StatCard
                         key={card.label}
                         label={card.label}
                         value={card.value}
                         icon={card.icon}
-                        iconClass={card.iconClass}
                         valueClass={card.valueClass}
                         className={card.spanClass}
                     />
                 ))}
             </div>
 
-            {/* Desktop Tabs */}
+            {/* Underline Tabs */}
             <div
                 role="tablist"
                 aria-label="أقسام لوحة التحكم"
-                className="hidden md:flex gap-2 mb-6 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-1.5"
+                className="flex gap-6 overflow-x-auto border-b border-line mb-6"
             >
-                {tabs.map((tab) => (
-                    <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeTab === tab.id}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`flex-1 py-2.5 px-4 text-center rounded-xl text-sm transition-all font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                            activeTab === tab.id
-                                ? tab.activeClass
-                                : "text-white/65 hover:text-white hover:bg-white/5"
-                        }`}
-                    >
-                        {tab.desktopLabel}
-                    </button>
-                ))}
-            </div>
-
-            {/* Mobile Bottom Navigation */}
-            <nav
-                aria-label="أقسام لوحة التحكم للجوال"
-                className="fixed md:hidden bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-white/10 px-2 py-2 z-50"
-            >
-                <div className="flex gap-1">
-                    {tabs.map((tab) => {
-                        const Icon = tab.icon;
-                        const isActive = activeTab === tab.id;
-                        return (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                aria-pressed={isActive}
-                                onClick={() => setActiveTab(tab.id)}
-                                className={`flex-1 flex flex-col items-center gap-1 py-2 px-1 rounded-xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                                    isActive ? tab.activeClass : "text-white/65"
-                                }`}
-                            >
-                                <Icon className="w-5 h-5" aria-hidden="true" />
-                                <span className="text-[11px] font-medium">
-                                    {tab.mobileLabel}
+                {tabs.map((tab) => {
+                    const isActive = activeTab === tab.id;
+                    return (
+                        <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`inline-flex items-center gap-2 pb-3 text-body border-b-2 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
+                                isActive
+                                    ? "border-brand text-ink font-semibold"
+                                    : "border-transparent text-ink-2 hover:text-ink"
+                            }`}
+                        >
+                            <span>{tab.label}</span>
+                            {tab.count !== undefined && (
+                                <span className="inline-flex min-w-5 h-5 px-1.5 items-center justify-center rounded-full bg-surface-2 text-ink-2 text-caption tabular-nums">
+                                    {tab.count}
                                 </span>
-                            </button>
-                        );
-                    })}
-                </div>
-            </nav>
+                            )}
+                        </button>
+                    );
+                })}
+            </div>
 
             {activeTab === "donations" && (
                 <DonationsTab

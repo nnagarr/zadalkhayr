@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, Check, Clock, Home, Plus, Star } from "lucide-react";
+import { Check, MessageCircle, Plus } from "lucide-react";
 import { PageHeader, PageShell } from "@/components/page-shell";
+import { StatusAlert } from "@/components/form-feedback";
 import { Button } from "@/components/ui/button";
 import { buildNoIndexMetadata } from "@/lib/seo";
+import { SITE } from "@/lib/site-config";
 
 export const metadata = buildNoIndexMetadata({
     title: "تم استلام تبرعك",
@@ -10,18 +12,30 @@ export const metadata = buildNoIndexMetadata({
 });
 
 interface SuccessPageProps {
-    searchParams: Promise<{ tomorrow?: string }>;
+    searchParams: Promise<{ tomorrow?: string; ref?: string; qty?: string }>;
 }
 
 export default async function SuccessPage({ searchParams }: SuccessPageProps) {
     const params = await searchParams;
     const isForTomorrow = params.tomorrow === "true";
 
+    const rawRef = params.ref?.trim().toUpperCase() ?? "";
+    const reference = /^[A-Z0-9]{1,12}$/.test(rawRef) ? rawRef : "";
+
+    const parsedQty = Number.parseInt(params.qty ?? "", 10);
+    const quantity = Number.isInteger(parsedQty) && parsedQty >= 1 && parsedQty <= 100
+        ? parsedQty
+        : null;
+
+    const whatsappParts = ["السلام عليكم، سجلت تبرع في زاد الخير"];
+    if (reference) whatsappParts.push(`رقم التبرع: ${reference}`);
+    if (quantity) whatsappParts.push(`عدد الوجبات: ${quantity}`);
+    const whatsappHref = `${SITE.whatsapp}?text=${encodeURIComponent(whatsappParts.join(" - "))}`;
+
     const nextSteps = [
         {
             title: "جهّز الطعام للاستلام",
             subtitle: isForTomorrow ? "غداً إن شاء الله" : undefined,
-            highlight: isForTomorrow,
         },
         {
             title: "انتظر اتصالاً من المتطوع",
@@ -34,112 +48,91 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
     ];
 
     return (
-        <PageShell width="narrow" glow="success">
-            <PageHeader
-                compact
-                icon={
-                    <div className="relative">
-                        <div className="w-24 h-24 rounded-full bg-green-500/20 flex items-center justify-center animate-pulse-soft">
-                            <div className="w-16 h-16 rounded-full bg-green-500/30 flex items-center justify-center">
-                                <Check className="w-10 h-10 text-green-400 stroke-[2.5]" aria-hidden="true" />
-                            </div>
+        <PageShell width="narrow">
+            <div className="bg-surface rounded-[14px] border border-line p-6 md:p-8 space-y-6">
+                <PageHeader
+                    compact
+                    className="mb-0"
+                    icon={
+                        <div className="size-16 rounded-full bg-success/10 text-success flex items-center justify-center">
+                            <Check className="size-8 stroke-[2.5]" aria-hidden="true" />
                         </div>
-                        <Star className="absolute -top-2 -right-2 w-6 h-6 text-amber-400 fill-amber-400" aria-hidden="true" />
-                        <Star className="absolute -bottom-1 -left-3 w-4 h-4 text-amber-300 fill-amber-300" aria-hidden="true" />
-                    </div>
-                }
-                title={
-                    <>
-                        تم استلام تبرعك{" "}
-                        <span className="text-transparent bg-clip-text bg-gradient-to-l from-green-300 to-green-500">
-                            بنجاح!
-                        </span>
-                    </>
-                }
-                subtitle={
-                    isForTomorrow
-                        ? "سيتواصل معك أحد متطوعينا غداً"
-                        : "سيتواصل معك أحد متطوعينا قريباً"
-                }
-            />
+                    }
+                    title="تم استلام تبرعك بنجاح"
+                    subtitle={
+                        isForTomorrow
+                            ? "سيتواصل معك أحد متطوعينا غداً"
+                            : "سيتواصل معك أحد متطوعينا قريباً"
+                    }
+                />
 
-            <div className="bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 p-6 md:p-8 space-y-6">
-                {isForTomorrow && (
-                    <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30">
-                        <div className="flex items-center justify-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0">
-                                <Clock className="w-5 h-5 text-amber-400" aria-hidden="true" />
-                            </div>
-                            <p className="font-bold text-amber-400">تبرعك مسجل لإفطار الغد</p>
-                        </div>
+                {reference && (
+                    <div className="rounded-[10px] bg-surface-2 border border-line p-4 text-center">
+                        <p className="text-small text-ink-2 mb-1">رقم تبرعك</p>
+                        <p
+                            dir="ltr"
+                            className="text-body font-bold text-ink tabular-nums tracking-wider"
+                        >
+                            #{reference}
+                        </p>
                     </div>
                 )}
 
-                <div className="space-y-4">
-                    <h2 className="text-xl font-bold text-white text-center flex items-center justify-center gap-2">
-                        <span className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm" aria-hidden="true">
-                            <ArrowRight className="w-4 h-4 rotate-180" />
-                        </span>
-                        الخطوات التالية
-                    </h2>
+                {isForTomorrow && (
+                    <StatusAlert variant="warning">
+                        تبرعك مسجل لإفطار الغد.
+                    </StatusAlert>
+                )}
 
-                    <div className="space-y-3">
+                <div className="space-y-3 border-t border-line pt-6">
+                    <h2 className="text-h3 text-ink">الخطوات التالية</h2>
+                    <ol className="space-y-3">
                         {nextSteps.map((step, index) => (
-                            <div
+                            <li
                                 key={step.title}
-                                className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/10"
+                                className="flex items-start gap-3"
                             >
-                                <div className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 text-sm font-bold">
+                                <span className="size-7 rounded-full bg-brand-soft text-brand text-small font-bold flex items-center justify-center shrink-0 tabular-nums mt-0.5">
                                     {index + 1}
-                                </div>
+                                </span>
                                 <div>
-                                    <p className="font-medium text-white">{step.title}</p>
+                                    <p className="text-body font-semibold text-ink">{step.title}</p>
                                     {step.subtitle && (
-                                        <p
-                                            className={`text-sm ${
-                                                step.highlight
-                                                    ? "text-amber-400"
-                                                    : "text-white/60"
-                                            }`}
-                                        >
-                                            {step.subtitle}
-                                        </p>
+                                        <p className="text-small text-ink-2">{step.subtitle}</p>
                                     )}
                                 </div>
-                            </div>
+                            </li>
                         ))}
-                    </div>
+                    </ol>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-gradient-to-br from-teal-500/10 to-green-500/10 border border-teal-500/20 text-center">
-                    <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-teal-500/20 flex items-center justify-center">
-                        <Star className="w-5 h-5 text-teal-400 fill-teal-400" aria-hidden="true" />
-                    </div>
-                    <p className="text-xl font-bold text-teal-300 leading-relaxed">
+                <div className="rounded-[10px] bg-surface-2 p-5 text-center">
+                    <p className="font-serif text-[20px] leading-[1.9] text-ink">
                         «مَن فَطَّرَ صائِمًا كانَ لَهُ مِثلُ أجْرِهِ»
                     </p>
-                    <p className="text-sm text-white/60 mt-2">رواه الترمذي</p>
+                    <p className="text-small text-ink-2 mt-1">رواه الترمذي</p>
                 </div>
 
-                <div className="flex flex-col gap-3 pt-2">
+                <div className="flex flex-col gap-3">
                     <Button asChild size="xl" className="w-full">
                         <Link href="/donate">
-                            <Plus className="w-5 h-5" aria-hidden="true" />
+                            <Plus className="size-5" aria-hidden="true" />
                             تبرع آخر
                         </Link>
                     </Button>
-                    <Button asChild variant="outline" size="lg" className="w-full">
-                        <Link href="/">
-                            <Home className="w-5 h-5" aria-hidden="true" />
-                            الرئيسية
-                        </Link>
+                    <Button asChild variant="secondary" size="lg" className="w-full">
+                        <a
+                            href={whatsappHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <MessageCircle className="size-5" aria-hidden="true" />
+                            ابعت التفاصيل على واتساب
+                        </a>
                     </Button>
-                </div>
-            </div>
-
-            <div className="mt-8 text-center">
-                <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/5 border border-white/10">
-                    <span className="text-white/80 font-medium">جزاك الله خيراً على كرمك</span>
+                    <Button asChild variant="link" className="w-full">
+                        <Link href="/">العودة للرئيسية</Link>
+                    </Button>
                 </div>
             </div>
         </PageShell>

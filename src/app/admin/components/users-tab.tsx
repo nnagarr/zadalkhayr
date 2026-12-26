@@ -23,6 +23,7 @@ import {
     type UserRole,
 } from "@/lib/constants";
 import { formatCairoDate } from "@/lib/egypt-time";
+import { toWesternDigits } from "@/lib/utils";
 import { blockPhone, changeUserRole, unblockPhone } from "../actions";
 import type { AdminUserData } from "../types";
 
@@ -100,7 +101,7 @@ export function UsersTab({ users, onFeedback }: UsersTabProps) {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-col md:flex-row gap-4 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-4">
+            <div className="flex flex-col md:flex-row gap-4 bg-surface rounded-[14px] border border-line p-4">
                 <div className="flex-1">
                     <Label htmlFor="users-search" className="sr-only">
                         بحث بالاسم أو رقم الهاتف
@@ -113,12 +114,12 @@ export function UsersTab({ users, onFeedback }: UsersTabProps) {
                         onChange={(e) => setUserSearch(e.target.value)}
                     />
                 </div>
-                <div className="flex items-center gap-2">
-                    <Label htmlFor="users-role-filter" className="text-white/75">
+                <div className="flex items-center gap-2.5">
+                    <Label htmlFor="users-role-filter" className="mb-0 text-small text-ink-2">
                         الدور:
                     </Label>
                     <Select value={roleFilter} onValueChange={setRoleFilter}>
-                        <SelectTrigger id="users-role-filter" className="w-40">
+                        <SelectTrigger id="users-role-filter" size="sm" className="w-44">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -133,130 +134,219 @@ export function UsersTab({ users, onFeedback }: UsersTabProps) {
                 </div>
             </div>
 
-            <div className="space-y-3">
-                <h2 className="text-xl font-bold text-white">
-                    المستخدمين ({filteredUsers.length})
-                </h2>
+            <h2 className="text-h3 text-ink tabular-nums">
+                المستخدمين ({filteredUsers.length})
+            </h2>
 
-                {filteredUsers.length === 0 ? (
-                    <EmptyState
-                        icon={<Users className="w-7 h-7" aria-hidden="true" />}
-                        title="لا يوجد مستخدمين مطابقين للبحث"
-                    />
-                ) : (
-                    <div className="grid gap-3">
+            {filteredUsers.length === 0 ? (
+                <EmptyState
+                    icon={<Users className="size-6" aria-hidden="true" />}
+                    title="لا يوجد مستخدمين مطابقين للبحث"
+                />
+            ) : (
+                <>
+                    {/* Desktop Table */}
+                    <div className="hidden md:block bg-surface rounded-[14px] border border-line overflow-x-auto">
+                        <table className="w-full text-small text-start border-collapse">
+                            <thead className="sticky top-0 bg-surface-2 border-b border-line text-ink-2">
+                                <tr>
+                                    <th className="py-3 px-4 font-semibold text-start">الاسم</th>
+                                    <th className="py-3 px-4 font-semibold text-start">الهاتف</th>
+                                    <th className="py-3 px-4 font-semibold text-start">المنطقة / المركبة</th>
+                                    <th className="py-3 px-4 font-semibold text-start">تاريخ التسجيل</th>
+                                    <th className="py-3 px-4 font-semibold text-start">الدور</th>
+                                    <th className="py-3 px-4 font-semibold text-end">إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-line">
+                                {visibleUsers.map((user) => {
+                                    const roleKey = user.role as UserRole;
+                                    return (
+                                        <tr key={user.id} className="hover:bg-surface-2/40 transition-colors">
+                                            <td className="py-3 px-4">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="font-semibold text-ink">
+                                                        {user.name}
+                                                    </span>
+                                                    {user.isBlocked && (
+                                                        <Badge variant="red" size="sm">محظور</Badge>
+                                                    )}
+                                                </div>
+                                                {user._count.assignedDonations > 0 && (
+                                                    <p className="text-caption text-ink-3 tabular-nums">
+                                                        {user._count.assignedDonations} تبرعات مسندة
+                                                    </p>
+                                                )}
+                                            </td>
+                                            <td className="py-3 px-4">
+                                                <span dir="ltr" className="tabular-nums text-ink text-start inline-block">
+                                                    {user.phone}
+                                                </span>
+                                            </td>
+                                            <td className="py-3 px-4 text-ink-2">
+                                                {user.zone ? ZONE_LABELS[user.zone] : "—"}
+                                                {user.vehicleType && (
+                                                    <span className="block text-caption text-ink-3">
+                                                        {VEHICLE_TYPE_LABELS[user.vehicleType]}
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="py-3 px-4 text-ink-2 tabular-nums whitespace-nowrap">
+                                                {toWesternDigits(formatCairoDate(user.createdAt))}
+                                            </td>
+                                            <td className="py-3 px-4">
+                                                <Select
+                                                    value={user.role}
+                                                    onValueChange={(newRole) =>
+                                                        handleRoleChange(user.id, newRole)
+                                                    }
+                                                    disabled={processingUser === user.id}
+                                                >
+                                                    <SelectTrigger
+                                                        size="sm"
+                                                        className="w-40"
+                                                        aria-label={`دور ${user.name}`}
+                                                    >
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {Object.entries(ROLE_LABELS).map(
+                                                            ([value, label]) => (
+                                                                <SelectItem key={value} value={value}>
+                                                                    {label}
+                                                                </SelectItem>
+                                                            )
+                                                        )}
+                                                    </SelectContent>
+                                                </Select>
+                                            </td>
+                                            <td className="py-3 px-4 text-end whitespace-nowrap">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setPendingBlockUser(user)}
+                                                    disabled={processingUser === user.id}
+                                                    className={`text-small font-semibold cursor-pointer hover:underline disabled:opacity-45 ${
+                                                        user.isBlocked ? "text-ink" : "text-danger"
+                                                    }`}
+                                                >
+                                                    {processingUser === user.id
+                                                        ? "جاري..."
+                                                        : user.isBlocked
+                                                          ? "إلغاء الحظر"
+                                                          : "حظر"}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Mobile Cards */}
+                    <div className="md:hidden space-y-3">
                         {visibleUsers.map((user) => {
                             const roleKey = user.role as UserRole;
                             return (
                                 <div
                                     key={user.id}
-                                    className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-4 md:p-5"
+                                    className="bg-surface rounded-[14px] border border-line p-4 space-y-3"
                                 >
-                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                        <div className="space-y-2">
-                                            <div className="flex flex-wrap items-center gap-2.5">
-                                                <h3 className="text-lg font-bold text-white">
-                                                    {user.name}
-                                                </h3>
-                                                <Badge className={ROLE_COLORS[roleKey] ?? ROLE_COLORS.USER}>
-                                                    {ROLE_LABELS[roleKey] ?? user.role}
-                                                </Badge>
-                                                {user.isBlocked && (
-                                                    <Badge variant="red">محظور</Badge>
-                                                )}
-                                            </div>
-                                            <div className="grid gap-1 text-sm">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-white/60">الهاتف:</span>
-                                                    <span dir="ltr" className="font-mono text-white">
-                                                        {user.phone}
-                                                    </span>
-                                                </div>
-                                                {user.zone && (
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-white/60">المنطقة:</span>
-                                                        <span className="text-white">
-                                                            {ZONE_LABELS[user.zone]}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                                {user.vehicleType && (
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-white/60">المركبة:</span>
-                                                        <span className="text-white">
-                                                            {VEHICLE_TYPE_LABELS[user.vehicleType]}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-white/60">تاريخ التسجيل:</span>
-                                                    <span className="text-white">
-                                                        {formatCairoDate(user.createdAt)}
-                                                    </span>
-                                                </div>
-                                                {user._count.assignedDonations > 0 && (
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-white/60">التبرعات المسندة:</span>
-                                                        <span className="text-teal-400 font-bold">
-                                                            {user._count.assignedDonations}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                            </div>
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <h3 className="text-body font-semibold text-ink">
+                                            {user.name}
+                                        </h3>
+                                        <div className="flex items-center gap-1.5">
+                                            <Badge className={ROLE_COLORS[roleKey] ?? ROLE_COLORS.USER}>
+                                                {ROLE_LABELS[roleKey] ?? user.role}
+                                            </Badge>
+                                            {user.isBlocked && (
+                                                <Badge variant="red">محظور</Badge>
+                                            )}
                                         </div>
+                                    </div>
 
-                                        <div className="flex flex-col gap-2 md:w-44 shrink-0">
-                                            <Select
-                                                value={user.role}
-                                                onValueChange={(newRole) =>
-                                                    handleRoleChange(user.id, newRole)
-                                                }
-                                                disabled={processingUser === user.id}
-                                            >
-                                                <SelectTrigger className="w-full" aria-label={`دور ${user.name}`}>
-                                                    <SelectValue />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {Object.entries(ROLE_LABELS).map(
-                                                        ([value, label]) => (
-                                                            <SelectItem key={value} value={value}>
-                                                                {label}
-                                                            </SelectItem>
-                                                        )
-                                                    )}
-                                                </SelectContent>
-                                            </Select>
-                                            <Button
-                                                variant={user.isBlocked ? "outline" : "destructive"}
-                                                size="sm"
-                                                onClick={() => setPendingBlockUser(user)}
-                                                disabled={processingUser === user.id}
-                                            >
-                                                {processingUser === user.id
-                                                    ? "جاري..."
-                                                    : user.isBlocked
-                                                      ? "إلغاء الحظر"
-                                                      : "حظر"}
-                                            </Button>
+                                    <dl className="space-y-1.5 text-small">
+                                        <div className="flex justify-between gap-3">
+                                            <dt className="text-ink-2">الهاتف</dt>
+                                            <dd dir="ltr" className="tabular-nums text-ink text-start">
+                                                {user.phone}
+                                            </dd>
                                         </div>
+                                        {user.zone && (
+                                            <div className="flex justify-between gap-3">
+                                                <dt className="text-ink-2">المنطقة</dt>
+                                                <dd className="text-ink text-end">{ZONE_LABELS[user.zone]}</dd>
+                                            </div>
+                                        )}
+                                        {user.vehicleType && (
+                                            <div className="flex justify-between gap-3">
+                                                <dt className="text-ink-2">المركبة</dt>
+                                                <dd className="text-ink">{VEHICLE_TYPE_LABELS[user.vehicleType]}</dd>
+                                            </div>
+                                        )}
+                                        <div className="flex justify-between gap-3">
+                                            <dt className="text-ink-2">تاريخ التسجيل</dt>
+                                            <dd className="text-ink tabular-nums">
+                                                {toWesternDigits(formatCairoDate(user.createdAt))}
+                                            </dd>
+                                        </div>
+                                    </dl>
+
+                                    <div className="flex items-center gap-3 pt-3 border-t border-line">
+                                        <Select
+                                            value={user.role}
+                                            onValueChange={(newRole) =>
+                                                handleRoleChange(user.id, newRole)
+                                            }
+                                            disabled={processingUser === user.id}
+                                        >
+                                            <SelectTrigger
+                                                size="sm"
+                                                className="flex-1"
+                                                aria-label={`دور ${user.name}`}
+                                            >
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                                                    <SelectItem key={value} value={value}>
+                                                        {label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <Button
+                                            variant={user.isBlocked ? "outline" : "destructive"}
+                                            size="sm"
+                                            onClick={() => setPendingBlockUser(user)}
+                                            disabled={processingUser === user.id}
+                                        >
+                                            {processingUser === user.id
+                                                ? "جاري..."
+                                                : user.isBlocked
+                                                  ? "إلغاء الحظر"
+                                                  : "حظر"}
+                                        </Button>
                                     </div>
                                 </div>
                             );
                         })}
-                        {filteredUsers.length > visibleLimit && (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="lg"
-                                onClick={() => setVisibleLimit((prev) => prev + USERS_PAGE_SIZE)}
-                                className="w-full"
-                            >
-                                عرض المزيد ({filteredUsers.length - visibleLimit} متبقي)
-                            </Button>
-                        )}
                     </div>
-                )}
-            </div>
+
+                    {filteredUsers.length > visibleLimit && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="lg"
+                            onClick={() => setVisibleLimit((prev) => prev + USERS_PAGE_SIZE)}
+                            className="w-full"
+                        >
+                            عرض المزيد ({filteredUsers.length - visibleLimit} متبقي)
+                        </Button>
+                    )}
+                </>
+            )}
 
             <ConfirmDialog
                 open={Boolean(pendingBlockUser)}

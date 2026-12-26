@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Info } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function FieldError({
@@ -18,16 +18,16 @@ export function FieldError({
         <p
             id={id}
             role="alert"
-            className={cn("text-red-400 text-xs flex items-center gap-1.5 mt-1", className)}
+            className={cn("text-danger text-small flex items-center gap-1.5 mt-1.5", className)}
         >
-            <span className="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" aria-hidden="true" />
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
             <span>{errorMessage}</span>
         </p>
     );
 }
 
 interface StatusAlertProps {
-    variant: "error" | "success" | "info";
+    variant: "error" | "success" | "warning" | "info";
     children: React.ReactNode;
     className?: string;
 }
@@ -36,17 +36,22 @@ export function StatusAlert({ variant, children, className }: StatusAlertProps) 
     const config = {
         error: {
             role: "alert" as const,
-            classes: "bg-red-500/10 border-red-500/25 text-red-300",
+            classes: "bg-danger/10 border-danger/25 text-danger",
             Icon: AlertCircle,
         },
         success: {
             role: "status" as const,
-            classes: "bg-green-500/10 border-green-500/25 text-green-300",
+            classes: "bg-success/10 border-success/25 text-success",
             Icon: CheckCircle2,
+        },
+        warning: {
+            role: "status" as const,
+            classes: "bg-brand-soft border-brand/25 text-brand-strong",
+            Icon: AlertTriangle,
         },
         info: {
             role: "status" as const,
-            classes: "bg-teal-500/10 border-teal-500/25 text-teal-300",
+            classes: "bg-info/10 border-info/25 text-info",
             Icon: Info,
         },
     }[variant];
@@ -57,13 +62,13 @@ export function StatusAlert({ variant, children, className }: StatusAlertProps) 
         <div
             role={config.role}
             className={cn(
-                "p-4 rounded-xl border text-sm flex items-center justify-center gap-2",
+                "p-4 rounded-[10px] border text-small flex items-start gap-2.5",
                 config.classes,
                 className
             )}
         >
-            <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
-            <span>{children}</span>
+            <Icon className="size-3.5 mt-1 shrink-0" aria-hidden="true" />
+            <div className="min-w-0 flex-1">{children}</div>
         </div>
     );
 }

@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/json-ld";
+import { getCampaignStatus } from "@/lib/campaign";
 import { getDonationWindowStatus } from "@/lib/egypt-time";
 import { buildBreadcrumbJsonLd, buildPublicMetadata } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/session";
@@ -21,6 +22,7 @@ export default async function DonatePage() {
     const userName = user?.name ?? "";
     const userPhone = user?.phone ?? "";
 
+    const campaignStatus = getCampaignStatus();
     const { isClosed, isAfterIftar } = getDonationWindowStatus();
 
     return (
@@ -29,6 +31,7 @@ export default async function DonatePage() {
             <DonateForm
                 initialName={userName}
                 initialPhone={userPhone}
+                campaignStatus={campaignStatus}
                 isClosed={isClosed}
                 isAfterIftar={isAfterIftar}
             />

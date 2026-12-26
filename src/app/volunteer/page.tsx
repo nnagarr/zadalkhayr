@@ -22,6 +22,24 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "تطوع معنا", path: "/volunteer" },
 ]);
 
+const benefits = [
+    {
+        icon: Users,
+        title: "عمل جماعي",
+        subtitle: "انضم لفريق متعاون",
+    },
+    {
+        icon: Clock,
+        title: "بركة الوقت",
+        subtitle: "استثمر وقتك في الخير",
+    },
+    {
+        icon: Star,
+        title: "أجر عظيم",
+        subtitle: "ثواب إفطار الصائمين",
+    },
+];
+
 export default async function VolunteerPage() {
     const session = await getSession();
 
@@ -46,87 +64,49 @@ export default async function VolunteerPage() {
         }
     }
 
-    const benefits = [
-        {
-            icon: Users,
-            title: "عمل جماعي",
-            subtitle: "انضم لفريق متعاون",
-            className: "bg-teal-500/20 text-teal-400",
-        },
-        {
-            icon: Clock,
-            title: "بركة الوقت",
-            subtitle: "استثمر وقتك في الخير",
-            className: "bg-amber-500/20 text-amber-400",
-        },
-        {
-            icon: Star,
-            title: "أجر عظيم",
-            subtitle: "ثواب إفطار الصائمين",
-            className: "bg-green-500/20 text-green-400",
-        },
-    ];
-
     return (
-        <PageShell width="wide" glow="teal">
+        <PageShell width="wide">
             <JsonLd data={breadcrumbJsonLd} />
             <BackLink />
 
             <PageHeader
-                icon={
-                    <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-teal-500/20 to-blue-500/20 text-teal-400">
-                        <Users className="w-10 h-10" aria-hidden="true" />
-                    </div>
-                }
-                title={
-                    <>
-                        انضم لفريق{" "}
-                        <span className="text-transparent bg-clip-text bg-gradient-to-l from-teal-300 to-teal-500">
-                            التطوع
-                        </span>
-                    </>
-                }
-                subtitle="ساهم معنا في توصيل الطعام للمحتاجين وكن جزءاً من هذا العمل الخيري المبارك"
+                title="انضم لفريق التطوع"
+                subtitle="سجل بياناتك، وهنراجع الطلب ونكلمك."
             />
 
-            <div className="mb-6 md:mb-10">
-                <div className="grid grid-cols-3 gap-2 md:gap-4">
-                    {benefits.map((benefit) => {
-                        const Icon = benefit.icon;
-                        return (
-                            <div
-                                key={benefit.title}
-                                className="p-3 md:p-5 rounded-xl md:rounded-2xl bg-white/5 border border-white/10 text-center"
-                            >
-                                <div
-                                    className={`w-9 h-9 md:w-12 md:h-12 rounded-xl flex items-center justify-center mx-auto mb-2 md:mb-3 ${benefit.className}`}
-                                >
-                                    <Icon className="w-4 h-4 md:w-6 md:h-6" aria-hidden="true" />
-                                </div>
-                                <h2 className="font-bold text-white text-xs md:text-base mb-0 md:mb-1">
-                                    {benefit.title}
-                                </h2>
-                                <p className="text-xs md:text-sm text-white/60 hidden md:block">
-                                    {benefit.subtitle}
-                                </p>
+            <div className="mb-8 md:mb-10">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {benefits.map(({ icon: Icon, title, subtitle }) => (
+                        <div
+                            key={title}
+                            className="p-5 rounded-[14px] bg-surface border border-line text-center"
+                        >
+                            <div className="size-10 rounded-[10px] bg-brand-soft text-brand flex items-center justify-center mx-auto mb-3">
+                                <Icon className="size-5" aria-hidden="true" />
                             </div>
-                        );
-                    })}
+                            <h2 className="text-body font-semibold text-ink mb-1">
+                                {title}
+                            </h2>
+                            <p className="text-small text-ink-2">
+                                {subtitle}
+                            </p>
+                        </div>
+                    ))}
                 </div>
             </div>
 
             <div className="max-w-2xl mx-auto">
                 {!session?.user ? (
-                    <div className="bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 p-8 text-center">
-                        <div className="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-6">
-                            <User className="w-8 h-8" aria-hidden="true" />
+                    <div className="bg-surface rounded-[14px] border border-line p-6 md:p-8 text-center">
+                        <div className="size-14 rounded-[10px] bg-brand-soft text-brand flex items-center justify-center mx-auto mb-5">
+                            <User className="size-7" aria-hidden="true" />
                         </div>
-                        <h2 className="text-2xl font-bold text-white mb-3">سجّل دخولك أولاً</h2>
-                        <p className="text-white/60 mb-6">
+                        <h2 className="text-h2 text-ink mb-2">سجّل دخولك أولاً</h2>
+                        <p className="text-body text-ink-2 mb-6">
                             للتسجيل كمتطوع، يجب أن يكون لديك حساب على المنصة
                         </p>
                         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto px-8">
+                            <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto px-8">
                                 <Link href="/login">تسجيل الدخول</Link>
                             </Button>
                             <Button asChild size="lg" className="w-full sm:w-auto px-8">
@@ -135,16 +115,14 @@ export default async function VolunteerPage() {
                         </div>
                     </div>
                 ) : (
-                    <div className="bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 p-6 md:p-8">
-                        <StatusAlert variant="info" className="mb-6 justify-start text-right">
-                            <span>
-                                <strong className="font-semibold">ملاحظة مهمة:</strong> سيتم مراجعة طلبك من قبل الإدارة.
-                            </span>
+                    <div className="bg-surface rounded-[14px] border border-line p-5 md:p-8">
+                        <StatusAlert variant="info" className="mb-6">
+                            <strong className="font-semibold">ملاحظة مهمة:</strong> سيتم مراجعة طلبك من قبل الإدارة.
                         </StatusAlert>
 
-                        <div className="mb-8">
-                            <h2 className="text-2xl font-bold text-white mb-2">نموذج التسجيل</h2>
-                            <p className="text-white/60">
+                        <div className="mb-6">
+                            <h2 className="text-h2 text-ink mb-1">نموذج التسجيل</h2>
+                            <p className="text-small text-ink-2">
                                 أكمل البيانات التالية للانضمام لفريق التطوع
                             </p>
                         </div>

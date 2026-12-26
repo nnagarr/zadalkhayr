@@ -57,21 +57,21 @@ export function BeneficiariesTab() {
 
     return (
         <div className="space-y-6">
-            <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <Users className="w-6 h-6 text-pink-400" />
+            <h2 className="text-h3 text-ink flex items-center gap-2">
+                <Users className="size-5 text-brand" aria-hidden="true" />
                 إدارة المستفيدين
             </h2>
 
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-6">
-                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                    <Upload className="w-5 h-5 text-pink-400" />
+            <div className="bg-surface rounded-[14px] border border-line p-6">
+                <h3 className="text-body font-semibold text-ink mb-3 flex items-center gap-2">
+                    <Upload className="size-4 text-brand" aria-hidden="true" />
                     استيراد المستفيدين من ملف JSON
                 </h3>
 
-                <p className="text-white/60 text-sm mb-4">
+                <p className="text-small text-ink-2 mb-4">
                     قم برفع ملف JSON يحتوي على بيانات المستفيدين. الملف يجب أن يكون مصفوفة تحتوي
-                    على:
-                    <code className="bg-black/30 px-2 py-1 rounded mx-1 text-pink-400">
+                    على:{" "}
+                    <code className="bg-surface-2 border border-line px-2 py-0.5 rounded-[6px] text-ink">
                         name, phoneNumber, zone, address, familyMembers
                     </code>
                 </p>
@@ -85,22 +85,26 @@ export function BeneficiariesTab() {
                         className="sr-only peer"
                     />
                     <div
-                        className={`border-2 border-dashed rounded-xl p-6 text-center transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:border-pink-400 ${
+                        className={`border-2 border-dashed rounded-[10px] p-6 text-center transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-brand peer-focus-visible:outline-offset-2 ${
                             isImporting
-                                ? "border-pink-500/50 bg-pink-500/10"
-                                : "border-white/20 hover:border-pink-500/50 hover:bg-white/5"
+                                ? "border-brand bg-brand-soft"
+                                : "border-line hover:border-brand hover:bg-surface-2"
                         }`}
                     >
                         {isImporting ? (
-                            <div className="flex items-center justify-center gap-2 text-pink-300">
-                                <Loader2 className="animate-spin h-5 w-5" aria-hidden="true" />
+                            <div className="flex items-center justify-center gap-2 text-brand-strong text-small font-semibold">
+                                <Loader2 className="animate-spin size-5" aria-hidden="true" />
                                 جاري الاستيراد...
                             </div>
                         ) : (
                             <>
-                                <CloudUpload className="w-10 h-10 mx-auto mb-2 text-white/50" aria-hidden="true" />
-                                <p className="text-white/80">اضغط هنا لاختيار ملف JSON</p>
-                                <p className="text-white/55 text-xs mt-1">يدعم ملفات .json فقط (حتى 2 ميجابايت)</p>
+                                <CloudUpload className="size-8 mx-auto mb-2 text-ink-3" aria-hidden="true" />
+                                <p className="text-body font-semibold text-ink">
+                                    اضغط هنا لاختيار ملف JSON
+                                </p>
+                                <p className="text-caption text-ink-3 mt-1">
+                                    يدعم ملفات .json فقط (حتى 2 ميجابايت)
+                                </p>
                             </>
                         )}
                     </div>
@@ -109,7 +113,7 @@ export function BeneficiariesTab() {
                 {importResult && (
                     <StatusAlert
                         variant={importResult.success ? "success" : "error"}
-                        className="mt-4 justify-start"
+                        className="mt-4"
                     >
                         {importResult.success
                             ? `تم استيراد ${importResult.count} مستفيد بنجاح${
@@ -122,18 +126,18 @@ export function BeneficiariesTab() {
                 )}
             </div>
 
-            <div className="bg-pink-500/10 border border-pink-500/20 rounded-2xl p-6">
-                <h4 className="font-bold text-pink-400 mb-3">تنسيق الملف المطلوب:</h4>
+            <div className="bg-surface-2 border border-line rounded-[14px] p-6">
+                <h4 className="text-body font-semibold text-ink mb-3">تنسيق الملف المطلوب:</h4>
                 <pre
                     dir="ltr"
-                    className="bg-black/30 rounded-lg p-4 text-xs text-white/80 overflow-x-auto"
+                    className="bg-surface border border-line rounded-[10px] p-4 text-caption text-ink overflow-x-auto"
                 >
                     {EXAMPLE_JSON}
                 </pre>
-                <p className="text-white/60 text-sm mt-3">
-                    <strong>ملاحظة:</strong> سيتم تعيين المستفيدين تلقائياً للتبرعات عندما يستلم
-                    المتطوع الطلب. يتم اختيار مستفيد عشوائي لم يستلم تبرعاً اليوم، مع تفضيل نفس منطقة
-                    المتطوع.
+                <p className="text-small text-ink-2 mt-3">
+                    <strong className="text-ink">ملاحظة:</strong> سيتم تعيين المستفيدين تلقائياً
+                    للتبرعات عندما يستلم المتطوع الطلب. يتم اختيار مستفيد عشوائي لم يستلم تبرعاً
+                    اليوم، مع تفضيل نفس منطقة المتطوع.
                 </p>
             </div>
         </div>

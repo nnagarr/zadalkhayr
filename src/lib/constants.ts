@@ -5,6 +5,7 @@ import type {
     VehicleType,
     Zone,
 } from "@prisma/client";
+import { SITE } from "./site-config.ts";
 
 export const USER_ROLES = [
     "USER",
@@ -23,10 +24,10 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export const ROLE_COLORS: Record<UserRole, string> = {
-    USER: "bg-gray-500/20 text-gray-400 border-gray-500/30",
-    PENDING_VOLUNTEER: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-    VOLUNTEER: "bg-teal-500/20 text-teal-400 border-teal-500/30",
-    ADMIN: "bg-amber-500/20 text-amber-400 border-amber-500/30",
+    USER: "bg-surface-2 text-ink-2 border-line",
+    PENDING_VOLUNTEER: "bg-brand-soft text-brand-strong border-brand/25",
+    VOLUNTEER: "bg-teal-soft text-teal border-teal/25",
+    ADMIN: "bg-brand-soft text-brand-strong border-brand/30",
 };
 
 export const VEHICLE_TYPE_LABELS: Record<VehicleType, string> = {
@@ -104,6 +105,38 @@ export const ZONE_LABELS: Record<Zone, string> = {
     BEIT_WATAN_13: "بيت الوطن – المنطقة الثالثة عشرة",
 };
 
+export const ZONE_GROUPS: { label: string; zones: Zone[] }[] = [
+    {
+        label: "المناطق السكنية",
+        zones: Array.from(
+            { length: 36 },
+            (_, i) => `RESIDENTIAL_${i + 1}` as Zone
+        ),
+    },
+    {
+        label: "ابن بيتك",
+        zones: ["IBN_BAYTIK_1", "IBN_BAYTIK_2", "IBN_BAYTIK_3"],
+    },
+    {
+        label: "مجمعات ومناطق",
+        zones: ["DAR_MISR", "PARAMETER", "ALFI_FADDAN", "QURTUBA", "AWQAF"],
+    },
+    {
+        label: "أحياء",
+        zones: [
+            "HAY_ZAYTOUN",
+            "HAY_NAKHIL",
+            "HAY_FERDOUS",
+            "HAY_RAWDA",
+            "HAY_RAYHAN",
+        ],
+    },
+    {
+        label: "بيت الوطن",
+        zones: ["BEIT_WATAN_3", "BEIT_WATAN_13"],
+    },
+];
+
 export const STATUS_LABELS: Record<DonationStatus, string> = {
     PENDING: "قيد الانتظار",
     ASSIGNED: "تم التعيين",
@@ -114,21 +147,21 @@ export const STATUS_LABELS: Record<DonationStatus, string> = {
 };
 
 export const STATUS_COLORS: Record<DonationStatus, string> = {
-    PENDING: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-    ASSIGNED: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-    COLLECTED: "bg-purple-500/20 text-purple-400 border-purple-500/30",
-    OUT_FOR_DELIVERY: "bg-orange-500/20 text-orange-400 border-orange-500/30",
-    COMPLETED: "bg-green-500/20 text-green-400 border-green-500/30",
-    CANCELLED: "bg-red-500/20 text-red-400 border-red-500/30",
+    PENDING: "bg-brand-soft text-brand-strong border-brand/25",
+    ASSIGNED: "bg-info/10 text-info border-info/25",
+    COLLECTED: "bg-surface-2 text-ink border-line",
+    OUT_FOR_DELIVERY: "bg-brand-soft text-brand-strong border-brand/30",
+    COMPLETED: "bg-success/10 text-success border-success/25",
+    CANCELLED: "bg-danger/10 text-danger border-danger/25",
 };
 
 export const STATUS_BAR_COLORS: Record<DonationStatus, string> = {
-    PENDING: "bg-yellow-500",
-    ASSIGNED: "bg-blue-500",
-    COLLECTED: "bg-purple-500",
-    OUT_FOR_DELIVERY: "bg-orange-500",
-    COMPLETED: "bg-green-500",
-    CANCELLED: "bg-red-500",
+    PENDING: "bg-brand",
+    ASSIGNED: "bg-info",
+    COLLECTED: "bg-ink-2",
+    OUT_FOR_DELIVERY: "bg-brand-strong",
+    COMPLETED: "bg-success",
+    CANCELLED: "bg-danger",
 };
 
 export const HELP_REQUEST_STATUS_LABELS: Record<HelpRequestStatus, string> = {
@@ -155,8 +188,8 @@ export const VOLUNTEER_STATUS_TRANSITIONS: Partial<Record<DonationStatus, Donati
 };
 
 export const SITE_URL = "https://zadalkhayr.org";
-export const CONTACT_EMAIL = "zadalkhayr.org@gmail.com";
-export const WHATSAPP_URL = "https://wa.me/201550207454";
+export const CONTACT_EMAIL = SITE.email;
+export const WHATSAPP_URL = SITE.whatsapp;
 
 export const SOCIAL_PROFILE_URLS = {
     facebook: "https://web.facebook.com/profile.php?id=61586733778998",

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GENDER_LABELS, VEHICLE_TYPE_LABELS, ZONE_LABELS } from "@/lib/constants";
 import { formatCairoDate } from "@/lib/egypt-time";
+import { toWesternDigits } from "@/lib/utils";
 import { calculateAge } from "@/lib/validation-helpers";
 import { approveVolunteer, rejectVolunteer } from "../actions";
 import type { PendingVolunteer } from "../types";
@@ -42,13 +43,13 @@ export function VolunteersTab({ pendingVolunteers, onFeedback }: VolunteersTabPr
 
     return (
         <div className="space-y-4">
-            <h2 className="text-xl font-bold text-white">
+            <h2 className="text-h3 text-ink tabular-nums">
                 طلبات التطوع ({pendingVolunteers.length})
             </h2>
 
             {pendingVolunteers.length === 0 ? (
                 <EmptyState
-                    icon={<Users className="w-7 h-7" aria-hidden="true" />}
+                    icon={<Users className="size-6" aria-hidden="true" />}
                     title="لا توجد طلبات تطوع جديدة"
                 />
             ) : (
@@ -56,83 +57,77 @@ export function VolunteersTab({ pendingVolunteers, onFeedback }: VolunteersTabPr
                     {pendingVolunteers.map((volunteer) => (
                         <div
                             key={volunteer.id}
-                            className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-5 hover:border-teal-500/30 transition-colors"
+                            className="bg-surface rounded-[14px] border border-line p-5"
                         >
                             <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                                 <div className="space-y-4 flex-1">
-                                    <div className="flex flex-wrap items-center justify-between md:justify-start gap-3">
-                                        <h3 className="text-xl font-bold text-white">
-                                            {volunteer.name}
-                                        </h3>
-                                        <Badge variant="teal">قيد المراجعة</Badge>
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <h3 className="text-h3 text-ink">{volunteer.name}</h3>
+                                        <Badge variant="amber">قيد المراجعة</Badge>
                                     </div>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-8 text-sm">
+                                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-8 text-small">
                                         <div className="flex items-center gap-3">
-                                            <span className="text-white/55 shrink-0 w-24">الهاتف:</span>
-                                            <span dir="ltr" className="font-mono text-white/90">
+                                            <dt className="text-ink-2 shrink-0 w-24">الهاتف</dt>
+                                            <dd dir="ltr" className="tabular-nums text-ink text-start">
                                                 {volunteer.phone}
-                                            </span>
+                                            </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className="text-white/55 shrink-0 w-24">
-                                                الرقم القومي:
-                                            </span>
-                                            <span dir="ltr" className="font-mono text-white/90">
+                                            <dt className="text-ink-2 shrink-0 w-24">الرقم القومي</dt>
+                                            <dd dir="ltr" className="tabular-nums text-ink text-start">
                                                 {volunteer.nationalId || "—"}
-                                            </span>
+                                            </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className="text-white/55 shrink-0 w-24">نوع المركبة:</span>
-                                            <span className="text-white/90">
+                                            <dt className="text-ink-2 shrink-0 w-24">نوع المركبة</dt>
+                                            <dd className="text-ink">
                                                 {volunteer.vehicleType
                                                     ? VEHICLE_TYPE_LABELS[volunteer.vehicleType]
                                                     : "—"}
-                                            </span>
+                                            </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className="text-white/55 shrink-0 w-24">المنطقة:</span>
-                                            <span className="text-white/90">
+                                            <dt className="text-ink-2 shrink-0 w-24">المنطقة</dt>
+                                            <dd className="text-ink">
                                                 {volunteer.zone ? ZONE_LABELS[volunteer.zone] : "—"}
-                                            </span>
+                                            </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className="text-white/55 shrink-0 w-24">النوع:</span>
-                                            <span className="text-white/90">
+                                            <dt className="text-ink-2 shrink-0 w-24">النوع</dt>
+                                            <dd className="text-ink">
                                                 {volunteer.gender
                                                     ? GENDER_LABELS[volunteer.gender]
                                                     : "—"}
-                                            </span>
+                                            </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className="text-white/55 shrink-0 w-24">العمر:</span>
-                                            <span className="text-white/90">
+                                            <dt className="text-ink-2 shrink-0 w-24">العمر</dt>
+                                            <dd className="text-ink tabular-nums">
                                                 {volunteer.dateOfBirth
                                                     ? `${calculateAge(new Date(volunteer.dateOfBirth))} سنة`
                                                     : "—"}
-                                            </span>
+                                            </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className="text-white/55 shrink-0 w-24">تاريخ الطلب:</span>
-                                            <span className="text-white/90">
-                                                {formatCairoDate(volunteer.createdAt)}
-                                            </span>
+                                            <dt className="text-ink-2 shrink-0 w-24">تاريخ الطلب</dt>
+                                            <dd className="text-ink tabular-nums">
+                                                {toWesternDigits(formatCairoDate(volunteer.createdAt))}
+                                            </dd>
                                         </div>
-                                    </div>
+                                    </dl>
 
                                     {volunteer.addressText && (
-                                        <div className="bg-black/20 rounded-xl p-3 text-sm border border-white/5 mt-2">
-                                            <span className="text-white/55 block mb-1 text-xs">
-                                                العنوان:
+                                        <div className="bg-surface-2 rounded-[10px] p-3 text-small border border-line">
+                                            <span className="text-caption text-ink-2 block mb-1">
+                                                العنوان
                                             </span>
-                                            <span className="text-white/90 leading-relaxed">
-                                                {volunteer.addressText}
-                                            </span>
+                                            <span className="text-ink">{volunteer.addressText}</span>
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="flex md:flex-col gap-3 pt-4 md:pt-0 border-t border-white/10 md:border-none md:w-36 shrink-0">
+                                <div className="flex md:flex-col gap-2.5 pt-4 md:pt-0 border-t border-line md:border-none md:w-36 shrink-0">
                                     <Button
                                         variant="success"
                                         onClick={() => handleDecision(volunteer, true)}

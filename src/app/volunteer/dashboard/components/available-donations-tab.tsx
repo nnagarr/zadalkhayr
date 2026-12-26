@@ -28,7 +28,7 @@ export function AvailableDonationsTab({
     if (donations.length === 0) {
         return (
             <EmptyState
-                icon={<Package className="w-7 h-7" aria-hidden="true" />}
+                icon={<Package className="size-6" aria-hidden="true" />}
                 title="لا توجد طلبات متاحة حالياً"
                 description="سيتم تحديث القائمة تلقائياً عند إضافة تبرعات جديدة."
             />
@@ -40,24 +40,21 @@ export function AvailableDonationsTab({
             {donations.map((donation) => {
                 const isInMyZone = donation.zone === volunteerZone;
                 return (
-                    <Card
-                        key={donation.id}
-                        className="overflow-hidden hover:border-teal-500/35 transition-colors flex flex-col"
-                    >
+                    <Card key={donation.id} className="overflow-hidden flex flex-col">
                         {isInMyZone && (
-                            <div className="bg-teal-500/20 border-b border-teal-500/25 text-teal-300 text-xs font-bold px-3 py-1.5 text-center">
+                            <div className="bg-brand-soft border-b border-line text-brand-strong text-caption font-semibold px-4 py-1.5 text-center">
                                 في منطقتك
                             </div>
                         )}
-                        <CardContent className="p-5 space-y-4 flex-1 flex flex-col justify-between">
-                            <div className="space-y-4">
+                        <CardContent className="space-y-4 flex-1 flex flex-col justify-between">
+                            <div className="space-y-3">
                                 <div className="flex justify-between items-start gap-2">
                                     <div>
-                                        <h3 className="font-bold text-white text-lg">
+                                        <h3 className="text-h3 text-ink">
                                             {donation.donorName || "فاعل خير"}
                                         </h3>
-                                        <p className="text-white/60 text-sm mt-1 flex items-center gap-1.5">
-                                            <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                        <p className="text-small text-ink-2 mt-1 flex items-center gap-1.5">
+                                            <MapPin className="size-4 shrink-0 text-ink-3" aria-hidden="true" />
                                             <span>
                                                 {donation.zone
                                                     ? ZONE_LABELS[donation.zone]
@@ -70,16 +67,15 @@ export function AvailableDonationsTab({
                                     </Badge>
                                 </div>
 
-                                <div className="bg-black/20 p-3 rounded-xl border border-white/5">
-                                    <div className="flex items-center gap-2 text-sm text-white/85">
-                                        <Package className="w-4 h-4 text-white/55 shrink-0" aria-hidden="true" />
+                                <div className="bg-surface-2 px-3 py-2.5 rounded-[10px] border border-line">
+                                    <div className="flex items-center gap-2 text-small font-semibold text-ink tabular-nums">
+                                        <Package className="size-4 text-ink-3 shrink-0" aria-hidden="true" />
                                         <span>{donation.quantity} وجبة</span>
                                     </div>
                                 </div>
                             </div>
 
                             <Button
-                                variant="teal"
                                 size="lg"
                                 onClick={() =>
                                     runAction(
@@ -93,7 +89,7 @@ export function AvailableDonationsTab({
                                 className="w-full"
                             >
                                 {loadingAction === donation.id ? (
-                                    <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                                    <Loader2 className="size-5 animate-spin" aria-hidden="true" />
                                 ) : (
                                     "استلام من المتبرع"
                                 )}

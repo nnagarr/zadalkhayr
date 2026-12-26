@@ -19,7 +19,7 @@ const NEXT_STEP_CONFIG: Partial<
             nextStatus: DonationStatus;
             message: string;
             buttonLabel: string;
-            buttonClass: string;
+            buttonVariant: "default" | "success";
         }
     >
 > = {
@@ -27,19 +27,19 @@ const NEXT_STEP_CONFIG: Partial<
         nextStatus: "COLLECTED",
         message: "المطلوب: استلام الطعام من المتبرع",
         buttonLabel: "تم الاستلام من المتبرع",
-        buttonClass: "w-full bg-purple-600 hover:bg-purple-500 text-white font-bold",
+        buttonVariant: "default",
     },
     COLLECTED: {
         nextStatus: "OUT_FOR_DELIVERY",
         message: "المطلوب: التوجه للمستفيد لتسليم التبرع",
         buttonLabel: "في الطريق للمستفيد",
-        buttonClass: "w-full bg-orange-600 hover:bg-orange-500 text-white font-bold",
+        buttonVariant: "default",
     },
     OUT_FOR_DELIVERY: {
         nextStatus: "COMPLETED",
         message: "المطلوب: تسليم الطعام للمستفيد (نهاية الرحلة)",
         buttonLabel: "تم التوصيل بنجاح",
-        buttonClass: "w-full bg-green-600 hover:bg-green-500 text-white font-bold",
+        buttonVariant: "success",
     },
 };
 
@@ -55,7 +55,7 @@ export function MyOrdersTab({ activeOrders, loadingAction, runAction }: MyOrders
     if (activeOrders.length === 0) {
         return (
             <EmptyState
-                icon={<ClipboardList className="w-7 h-7" aria-hidden="true" />}
+                icon={<ClipboardList className="size-6" aria-hidden="true" />}
                 title="ليس لديك طلبات نشطة حالياً"
                 description='اذهب لتبويب "الطلبات المتاحة" لاستلام طلب جديد.'
             />
@@ -72,29 +72,27 @@ export function MyOrdersTab({ activeOrders, loadingAction, runAction }: MyOrders
                             className={`absolute top-0 inset-x-0 h-1 ${STATUS_BAR_COLORS[donation.status]}`}
                             aria-hidden="true"
                         />
-                        <CardContent className="p-5 md:p-6 grid md:grid-cols-2 gap-6">
+                        <CardContent className="grid md:grid-cols-2 gap-6">
                             <div className="space-y-4">
                                 <div className="flex items-center gap-3">
                                     <Badge className={STATUS_COLORS[donation.status]}>
                                         {STATUS_LABELS[donation.status]}
                                     </Badge>
-                                    <span className="text-white/55 text-xs font-mono" dir="ltr">
-                                        #{donation.id.slice(-6)}
+                                    <span className="text-ink-3 text-caption tabular-nums" dir="ltr">
+                                        #{donation.id.slice(-6).toUpperCase()}
                                     </span>
                                 </div>
 
                                 <div>
-                                    <h3 className="font-bold text-white text-xl">
+                                    <h3 className="text-h3 text-ink">
                                         {donation.donorName}
                                     </h3>
-                                    <div
-                                        className="flex items-center gap-2 text-white/65 mt-1 w-fit"
-                                        dir="ltr"
-                                    >
-                                        <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                    <div className="flex items-center gap-2 text-ink-2 mt-1 text-small">
+                                        <Phone className="size-4 shrink-0 text-ink-3" aria-hidden="true" />
                                         <a
                                             href={`tel:${donation.donorPhone}`}
-                                            className="hover:text-white transition-colors font-mono"
+                                            dir="ltr"
+                                            className="hover:text-ink transition-colors tabular-nums text-start"
                                         >
                                             {donation.donorPhone}
                                         </a>
@@ -102,9 +100,9 @@ export function MyOrdersTab({ activeOrders, loadingAction, runAction }: MyOrders
                                 </div>
 
                                 {donation.addressText && (
-                                    <div className="bg-white/5 p-3 rounded-xl border border-white/10">
-                                        <p className="text-xs text-white/55 mb-1">العنوان</p>
-                                        <p className="text-white/85 text-sm leading-relaxed">
+                                    <div className="bg-surface-2 p-3 rounded-[10px] border border-line">
+                                        <p className="text-caption text-ink-2 mb-1">العنوان</p>
+                                        <p className="text-small text-ink leading-relaxed">
                                             {donation.addressText}
                                         </p>
                                     </div>
@@ -112,12 +110,12 @@ export function MyOrdersTab({ activeOrders, loadingAction, runAction }: MyOrders
                             </div>
 
                             <div className="flex flex-col justify-between space-y-4">
-                                <div className="bg-black/20 p-4 rounded-xl border border-white/10">
-                                    <div className="flex items-center gap-2 text-amber-400 font-bold mb-2">
-                                        <Truck className="w-5 h-5 shrink-0" aria-hidden="true" />
+                                <div className="bg-brand-soft p-4 rounded-[10px] border border-brand/25">
+                                    <div className="flex items-center gap-2 text-brand-strong font-semibold mb-1 text-small">
+                                        <Truck className="size-4 shrink-0" aria-hidden="true" />
                                         <span>الخطوة الحالية</span>
                                     </div>
-                                    <p className="text-white/90 text-sm">
+                                    <p className="text-small text-ink">
                                         {nextStep?.message ?? "حالة غير معروفة"}
                                     </p>
                                 </div>
@@ -125,54 +123,48 @@ export function MyOrdersTab({ activeOrders, loadingAction, runAction }: MyOrders
                                 {(donation.status === "COLLECTED" ||
                                     donation.status === "OUT_FOR_DELIVERY") &&
                                     donation.beneficiary && (
-                                        <div className="bg-pink-500/10 p-4 rounded-xl border border-pink-500/20">
-                                            <div className="flex items-center gap-2 text-pink-300 font-bold mb-3 border-b border-pink-500/20 pb-2">
-                                                <div className="p-1 bg-pink-500/20 rounded-full">
-                                                    <MapPin className="w-4 h-4 text-pink-400" aria-hidden="true" />
-                                                </div>
+                                        <div className="bg-surface-2 p-4 rounded-[10px] border border-line">
+                                            <div className="flex items-center gap-2 text-ink font-semibold text-small mb-3 pb-2 border-b border-line">
+                                                <MapPin className="size-4 text-brand shrink-0" aria-hidden="true" />
                                                 <span>بيانات المستفيد</span>
                                             </div>
 
                                             <div className="space-y-3">
                                                 <div>
-                                                    <h4 className="font-bold text-white text-lg">
+                                                    <h4 className="text-body font-semibold text-ink">
                                                         {donation.beneficiary.name}
                                                     </h4>
                                                     <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                                                        <Badge variant="muted">
+                                                        <Badge variant="default">
                                                             {donation.beneficiary.zone}
                                                         </Badge>
-                                                        <Badge variant="muted">
+                                                        <Badge variant="default" className="tabular-nums">
                                                             {donation.beneficiary.familyMembers} أفراد
                                                         </Badge>
                                                     </div>
                                                 </div>
 
-                                                <div className="flex items-center justify-between bg-black/20 p-2.5 rounded-xl">
-                                                    <div
-                                                        className="flex items-center gap-2 text-white/85"
-                                                        dir="ltr"
-                                                    >
-                                                        <Phone className="w-4 h-4 text-pink-400 shrink-0" aria-hidden="true" />
-                                                        <a
-                                                            href={`tel:${donation.beneficiary.phone}`}
-                                                            className="hover:text-pink-300 transition-colors font-mono"
-                                                        >
-                                                            {donation.beneficiary.phone}
-                                                        </a>
-                                                    </div>
+                                                <div className="flex items-center justify-between gap-2 bg-surface px-3 py-2 rounded-[10px] border border-line">
                                                     <a
                                                         href={`tel:${donation.beneficiary.phone}`}
-                                                        aria-label="الاتصال بالمستفيد"
-                                                        className="p-2 bg-pink-600 hover:bg-pink-500 rounded-full text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                        dir="ltr"
+                                                        className="text-small font-semibold text-ink hover:text-brand tabular-nums text-start"
                                                     >
-                                                        <Phone className="w-4 h-4" aria-hidden="true" />
+                                                        {donation.beneficiary.phone}
                                                     </a>
+                                                    <Button asChild size="icon-sm">
+                                                        <a
+                                                            href={`tel:${donation.beneficiary.phone}`}
+                                                            aria-label="الاتصال بالمستفيد"
+                                                        >
+                                                            <Phone className="size-4" aria-hidden="true" />
+                                                        </a>
+                                                    </Button>
                                                 </div>
 
-                                                <div className="text-sm text-white/75 bg-white/5 p-2.5 rounded-xl border border-white/5">
+                                                <p className="text-small text-ink-2">
                                                     {donation.beneficiary.address}
-                                                </div>
+                                                </p>
                                             </div>
                                         </div>
                                     )}
@@ -181,6 +173,7 @@ export function MyOrdersTab({ activeOrders, loadingAction, runAction }: MyOrders
                                     {nextStep && (
                                         <Button
                                             size="lg"
+                                            variant={nextStep.buttonVariant}
                                             onClick={() =>
                                                 runAction(donation.id, () =>
                                                     updateDonationStatus(
@@ -190,10 +183,10 @@ export function MyOrdersTab({ activeOrders, loadingAction, runAction }: MyOrders
                                                 )
                                             }
                                             disabled={loadingAction === donation.id}
-                                            className={nextStep.buttonClass}
+                                            className="w-full"
                                         >
                                             {loadingAction === donation.id ? (
-                                                <Loader2 className="animate-spin" aria-hidden="true" />
+                                                <Loader2 className="animate-spin size-5" aria-hidden="true" />
                                             ) : (
                                                 nextStep.buttonLabel
                                             )}
@@ -206,10 +199,10 @@ export function MyOrdersTab({ activeOrders, loadingAction, runAction }: MyOrders
                                         className="w-full"
                                     >
                                         {loadingAction === `release-${donation.id}` ? (
-                                            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                                            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                                         ) : (
                                             <>
-                                                <XCircle className="w-4 h-4" aria-hidden="true" />
+                                                <XCircle className="size-4" aria-hidden="true" />
                                                 إلغاء استلام الطلب
                                             </>
                                         )}

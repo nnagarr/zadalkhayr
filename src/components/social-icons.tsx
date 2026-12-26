@@ -47,31 +47,31 @@ export const SOCIAL_LINKS = [
     {
         name: "Facebook",
         href: SOCIAL_PROFILE_URLS.facebook,
-        hoverClass: "hover:bg-blue-600/20 hover:border-blue-500/30",
+        hoverClass: "hover:bg-surface-2 hover:border-brand hover:text-brand",
         Icon: FacebookIcon,
     },
     {
         name: "WhatsApp",
         href: SOCIAL_PROFILE_URLS.whatsapp,
-        hoverClass: "hover:bg-green-600/20 hover:border-green-500/30",
+        hoverClass: "hover:bg-surface-2 hover:border-brand hover:text-brand",
         Icon: WhatsAppIcon,
     },
     {
         name: "Instagram",
         href: SOCIAL_PROFILE_URLS.instagram,
-        hoverClass: "hover:bg-pink-600/20 hover:border-pink-500/30",
+        hoverClass: "hover:bg-surface-2 hover:border-brand hover:text-brand",
         Icon: InstagramIcon,
     },
     {
         name: "YouTube",
         href: SOCIAL_PROFILE_URLS.youtube,
-        hoverClass: "hover:bg-red-600/20 hover:border-red-500/30",
+        hoverClass: "hover:bg-surface-2 hover:border-brand hover:text-brand",
         Icon: YouTubeIcon,
     },
     {
         name: "TikTok",
         href: SOCIAL_PROFILE_URLS.tiktok,
-        hoverClass: "hover:bg-slate-600/20 hover:border-slate-500/30",
+        hoverClass: "hover:bg-surface-2 hover:border-brand hover:text-brand",
         Icon: TikTokIcon,
     },
 ] as const;

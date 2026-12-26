@@ -63,22 +63,22 @@ export function ConfirmDialog({
                     onCancel();
                 }
             }}
-            className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-white/15 bg-slate-900 p-0 text-white shadow-2xl shadow-black/60 backdrop:bg-slate-950/75"
+            className="m-auto w-[calc(100%-2.5rem)] max-w-md rounded-[14px] border border-line bg-surface p-0 text-ink shadow-lg"
         >
             <div className="p-6 text-center">
                 <div
-                    className={`w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 ${
+                    className={`size-12 rounded-[10px] flex items-center justify-center mx-auto mb-4 ${
                         variant === "destructive"
-                            ? "bg-red-500/15 text-red-400 border border-red-500/25"
-                            : "bg-amber-500/15 text-amber-400 border border-amber-500/25"
+                            ? "bg-danger/10 text-danger border border-danger/25"
+                            : "bg-brand-soft text-brand border border-brand/25"
                     }`}
                 >
-                    <AlertTriangle className="w-7 h-7" aria-hidden="true" />
+                    <AlertTriangle className="size-6" aria-hidden="true" />
                 </div>
-                <h2 id={titleId} className="text-lg font-bold text-white mb-2">
+                <h2 id={titleId} className="text-h3 text-ink mb-2">
                     {title}
                 </h2>
-                <p id={descId} className="text-sm text-white/65 leading-relaxed mb-6">
+                <p id={descId} className="text-small text-ink-2 leading-relaxed mb-6">
                     {description}
                 </p>
                 <div className="flex flex-col-reverse sm:flex-row gap-3">

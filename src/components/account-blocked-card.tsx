@@ -8,13 +8,13 @@ interface AccountBlockedCardProps {
 
 export function AccountBlockedCard({ message }: AccountBlockedCardProps) {
     return (
-        <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-            <div className="max-w-md w-full bg-red-950/30 border border-red-500/20 rounded-3xl p-8 text-center backdrop-blur-sm">
-                <div className="w-20 h-20 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center mx-auto mb-6">
-                    <AlertTriangle className="w-10 h-10" aria-hidden="true" />
+        <div className="bg-canvas py-16 md:py-24 px-5 flex items-center justify-center">
+            <div className="max-w-md w-full bg-surface border border-danger/25 rounded-[14px] p-8 text-center">
+                <div className="size-16 rounded-full bg-danger/10 text-danger flex items-center justify-center mx-auto mb-6">
+                    <AlertTriangle className="size-8" aria-hidden="true" />
                 </div>
-                <h1 className="text-2xl font-bold text-red-400 mb-2">حساب محظور</h1>
-                <p className="text-white/65 mb-6">{message}</p>
+                <h1 className="text-h2 text-danger mb-2">حساب محظور</h1>
+                <p className="text-body text-ink-2 mb-6">{message}</p>
                 <Button asChild variant="outline" size="lg">
                     <Link href="/">العودة للرئيسية</Link>
                 </Button>

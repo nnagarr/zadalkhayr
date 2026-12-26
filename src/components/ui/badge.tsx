@@ -4,21 +4,20 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors [&_svg]:pointer-events-none [&_svg]:size-3.5",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-caption font-medium transition-colors [&_svg]:pointer-events-none [&_svg]:size-3.5",
   {
     variants: {
       variant: {
-        default: "bg-white/5 text-white/75 border-white/15",
-        amber: "bg-amber-500/15 text-amber-300 border-amber-500/25",
-        teal: "bg-teal-500/15 text-teal-300 border-teal-500/25",
-        green: "bg-green-500/15 text-green-300 border-green-500/25",
-        red: "bg-red-500/15 text-red-300 border-red-500/25",
-        muted: "bg-white/5 text-white/60 border-white/10",
+        default: "bg-surface-2 text-ink-2 border-line",
+        amber: "bg-brand-soft text-brand-strong border-brand/25",
+        teal: "bg-teal-soft text-teal border-teal/25",
+        green: "bg-success/10 text-success border-success/25",
+        red: "bg-danger/10 text-danger border-danger/25",
+        muted: "bg-surface-2 text-ink-2 border-line",
       },
       size: {
-        sm: "px-2 py-0.5 text-[11px]",
-        default: "px-2.5 py-0.5 text-xs",
-        lg: "px-4 py-1.5 text-sm",
+        sm: "px-2 py-0.5 text-caption",
+        default: "px-2.5 py-1 text-caption",
       },
     },
     defaultVariants: {

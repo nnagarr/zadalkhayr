@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCairoTime } from "@/lib/egypt-time";
+import { toWesternDigits } from "@/lib/utils";
 
 interface RefreshControlsProps {
     intervalMs?: number;
@@ -24,7 +25,7 @@ export function RefreshControls({
     const stampRefresh = useCallback(() => {
         const now = new Date();
         lastRefreshAtRef.current = now.getTime();
-        setLastRefreshText(formatCairoTime(now));
+        setLastRefreshText(toWesternDigits(formatCairoTime(now)));
     }, []);
 
     useEffect(() => {
@@ -77,17 +78,19 @@ export function RefreshControls({
                     disabled={isRefreshing}
                 >
                     <RefreshCw
-                        className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`}
+                        className={`size-4 ${isRefreshing ? "animate-spin" : ""}`}
                         aria-hidden="true"
                     />
                     تحديث
                 </Button>
                 {lastRefreshText && (
-                    <span className="text-xs text-white/55">آخر تحديث: {lastRefreshText}</span>
+                    <span className="text-caption text-ink-3 tabular-nums">
+                        آخر تحديث: {lastRefreshText}
+                    </span>
                 )}
             </div>
             {showIntervalLabel && (
-                <span className="text-xs text-white/50">
+                <span className="text-caption text-ink-3 tabular-nums">
                     تحديث تلقائي كل {Math.round(intervalMs / 1000)} ثانية
                 </span>
             )}

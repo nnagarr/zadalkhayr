@@ -1,37 +1,37 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
-    CheckCircle2,
-    Gift,
+    DoorOpen,
     HandHeart,
     Heart,
-    Mail,
-    MessageCircle,
+    ShieldCheck,
     Star,
-    Users,
+    UserX,
 } from "lucide-react";
-import { JsonLd } from "@/components/json-ld";
 import { FaqAccordion, type FaqItemData } from "@/components/home/faq-accordion";
-import { HeroSlideshow } from "@/components/home/hero-slideshow";
-import { Reveal } from "@/components/reveal";
+import { JsonLd } from "@/components/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-    CONTACT_EMAIL,
-    SITE_URL,
-    SOCIAL_PROFILE_URLS,
-    WHATSAPP_URL,
-} from "@/lib/constants";
+import { SITE_URL, SOCIAL_PROFILE_URLS } from "@/lib/constants";
 import { getCairoHijriYear } from "@/lib/egypt-time";
 import {
     buildPublicMetadata,
     DEFAULT_DESCRIPTION,
     SITE_NAME,
 } from "@/lib/seo";
+import { SITE } from "@/lib/site-config";
+import { toWesternDigits } from "@/lib/utils";
 
 export const metadata = buildPublicMetadata({
     description: DEFAULT_DESCRIPTION,
     path: "/",
 });
+
+const trustItems = [
+    { icon: UserX, label: "من غير حساب" },
+    { icon: DoorOpen, label: "استلام من بابك" },
+    { icon: ShieldCheck, label: "بياناتك محفوظة" },
+];
 
 const features = [
     {
@@ -51,29 +51,18 @@ const features = [
     },
 ];
 
-const religiousContent = [
+const steps = [
     {
-        type: "quran" as const,
-        title: "من القرآن الكريم",
-        content:
-            "وَيُطْعِمُونَ الطَّعَامَ عَلَىٰ حُبِّهِ مِسْكِينًا وَيَتِيمًا وَأَسِيرًا ۝ إِنَّمَا نُطْعِمُكُمْ لِوَجْهِ اللَّهِ لَا نُرِيدُ مِنكُمْ جَزَاءً وَلَا شُكُورًا",
-        source: "سورة الإنسان: ٨-٩",
-        gradient: "from-emerald-500/20 to-teal-500/20",
+        title: "سجل تبرعك",
+        description: "اسمك ورقمك وعنوانك. 30 ثانية.",
     },
     {
-        type: "hadith" as const,
-        title: "ثواب إفطار الصائم",
-        content:
-            "مَنْ فَطَّرَ صَائِمًا كَانَ لَهُ مِثْلُ أَجْرِهِ، غَيْرَ أَنَّهُ لا يَنْقُصُ مِنْ أَجْرِ الصَّائِمِ شَيْئًا",
-        source: "رواه الترمذي - حديث حسن صحيح",
-        gradient: "from-amber-500/20 to-orange-500/20",
+        title: "متطوع يوصلك",
+        description: "بيتصل بيك قبل ما يجي، ويستلم الطعام من بابك.",
     },
     {
-        type: "hadith" as const,
-        title: "فضل الصدقة",
-        content: "اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ",
-        source: "متفق عليه",
-        gradient: "from-rose-500/20 to-pink-500/20",
+        title: "الطعام يوصل",
+        description: "بيتوصل لأسر في المدينة قبل الإفطار.",
     },
 ];
 
@@ -86,7 +75,7 @@ const faqs: FaqItemData[] = [
     {
         question: "كيف يمكنني التبرع؟",
         answer:
-            'بكل سهولة! اضغط على زر "تبرع بالطعام"، عبئ الاستمارة بالتفاصيل، سترى تعليمات تسليم الطعام.',
+            'اضغط على "تبرع بالطعام" واملأ الاستمارة ببياناتك وعنوانك وعدد الوجبات، بعد ذلك يتصل بك أحد المتطوعين ويستلم الطعام من بابك، ويوصله لأسرة محتاجة في نفس اليوم.',
     },
     {
         question: "ما هو نوع الطعام الذي تقبلونه؟",
@@ -115,7 +104,7 @@ const homeJsonLd = {
                 height: 512,
             },
             description: DEFAULT_DESCRIPTION,
-            email: CONTACT_EMAIL,
+            email: SITE.email,
             address: {
                 "@type": "PostalAddress",
                 addressLocality: "مدينة السادات",
@@ -158,303 +147,190 @@ const homeJsonLd = {
 };
 
 export default function Home() {
-    const hijriYear = getCairoHijriYear();
+    const campaignLabel = `رمضان ${toWesternDigits(getCairoHijriYear())}`;
 
     return (
-        <div className="min-h-screen">
+        <div>
             <JsonLd data={homeJsonLd} />
-            {/* Hero Section */}
-            <section className="relative min-h-screen flex flex-col overflow-hidden -mt-16 md:-mt-20">
-                <HeroSlideshow />
 
-                <div className="relative z-10 flex-1 flex items-center justify-center pt-20 md:pt-24 pb-8">
-                    <div className="container mx-auto px-4 text-center">
-                        <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
-                            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                            <span className="text-white/90 text-xs md:text-sm font-medium">
-                                رمضان كريم {hijriYear}
-                            </span>
-                        </div>
+            {/* 1. Hero Section */}
+            <section className="relative h-[min(78vh,720px)] min-h-[560px] flex items-center overflow-hidden bg-ink">
+                {/* Replace /bgs/bg4.jpg with a real photo of the team or a delivery at 1600x900 (and 800x1000 for mobile) as soon as one exists. No stock imagery. */}
+                <Image
+                    src="/bgs/bg4.jpg"
+                    alt=""
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="object-cover"
+                />
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0"
+                    style={{
+                        background:
+                            "linear-gradient(to left, rgba(28,25,23,.82), rgba(28,25,23,.45) 55%, rgba(28,25,23,.15))",
+                    }}
+                />
 
-                        <div className="mb-4 md:mb-6 max-w-2xl mx-auto">
-                            <div className="relative px-4 py-3 md:px-5 md:py-4 rounded-xl bg-white/5 backdrop-blur-md border border-white/10">
-                                <div className="absolute top-1.5 right-1.5 w-3 h-3 border-t-2 border-r-2 border-amber-400/50 rounded-tr-md" />
-                                <div className="absolute top-1.5 left-1.5 w-3 h-3 border-t-2 border-l-2 border-amber-400/50 rounded-tl-md" />
-                                <div className="absolute bottom-1.5 right-1.5 w-3 h-3 border-b-2 border-r-2 border-amber-400/50 rounded-br-md" />
-                                <div className="absolute bottom-1.5 left-1.5 w-3 h-3 border-b-2 border-l-2 border-amber-400/50 rounded-bl-md" />
-
-                                <p className="font-quran text-white/95 text-sm md:text-base lg:text-lg leading-relaxed mb-2">
-                                    ۞ وَسَارِعُوٓاْ إِلَىٰ مَغۡفِرَةٖ مِّن رَّبِّكُمۡ وَجَنَّةٍ
-                                    عَرۡضُهَا ٱلسَّمَٰوَٰتُ وَٱلۡأَرۡضُ أُعِدَّتۡ لِلۡمُتَّقِينَ
-                                    ﴿۱۳۳﴾
-                                </p>
-                                <p className="font-quran text-white/90 text-xs md:text-sm lg:text-base leading-relaxed">
-                                    ٱلَّذِينَ يُنفِقُونَ فِي ٱلسَّرَّآءِ وَٱلضَّرَّآءِ
-                                    وَٱلۡكَٰظِمِينَ ٱلۡغَيۡظَ وَٱلۡعَافِينَ عَنِ ٱلنَّاسِۗ
-                                    وَٱللَّهُ يُحِبُّ ٱلۡمُحۡسِنِينَ ﴿۱۳٤﴾
-                                </p>
-                                <p className="mt-2 text-amber-400/80 text-xs">— سورة آل عمران</p>
-                            </div>
-                        </div>
-
-                        <h1 className="mb-3 md:mb-4 text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
-                            <span className="block mb-1 text-white/90 text-lg sm:text-xl md:text-2xl">
-                                مبادرة
-                            </span>
-                            <span className="relative inline-block">
-                                <span className="text-transparent bg-clip-text bg-gradient-to-l from-amber-300 via-amber-400 to-amber-500">
-                                    زاد الخير
-                                </span>
-                                <span className="block h-0.5 md:h-1 bg-gradient-to-l from-amber-300 via-amber-400 to-amber-500 rounded-full opacity-50 mt-1" />
-                            </span>
+                <div className="container-page relative z-10 py-14">
+                    <div className="max-w-[620px] text-start">
+                        <Badge className="mb-5 bg-surface text-ink border-transparent">
+                            {campaignLabel}
+                        </Badge>
+                        <h1 className="text-display font-bold text-white mb-4">
+                            {SITE.tagline}
                         </h1>
-
-                        <p className="mb-2 max-w-xl mx-auto text-base text-white/80 sm:text-lg md:text-xl">
-                            مساهمتك هي إفطارهم
+                        <p className="text-body-lg text-white/90 mb-8 max-w-[54ch]">
+                            مبادرة زاد الخير بتجمع طعام الإفطار وتوصله لأسر في مدينة السادات. متطوع بييجي لبابك، ومن غير ما تعمل حساب.
                         </p>
-                        <p className="mb-6 md:mb-8 text-white/60 text-sm md:text-base">
-                            مبادرة خيرية رمضانية لجمع وتوزيع الطعام في مدينة السادات
-                        </p>
-
-                        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                            <Button
-                                asChild
-                                size="xl"
-                                className="w-full sm:w-auto px-8 shadow-2xl shadow-amber-500/30 hover:scale-105 hover:shadow-amber-500/50"
-                            >
-                                <Link href="/donate">
-                                    <Gift className="w-5 h-5" aria-hidden="true" />
-                                    تبرع بالطعام
-                                </Link>
+                        <div className="flex flex-col sm:flex-row gap-3 sm:items-center mb-6">
+                            <Button asChild size="xl" className="w-full sm:w-auto">
+                                <Link href="/donate">تبرع بالطعام</Link>
                             </Button>
                             <Button
                                 asChild
                                 size="xl"
-                                variant="outline"
-                                className="w-full sm:w-auto px-8 backdrop-blur-sm border-2 border-white/30 hover:bg-white/15 hover:border-white/50 hover:scale-105"
+                                variant="secondary"
+                                className="w-full sm:w-auto"
                             >
-                                <Link href="/volunteer">
-                                    <Users className="w-5 h-5" aria-hidden="true" />
-                                    تطوع للتوصيل
-                                </Link>
+                                <Link href="/volunteer">تطوع للتوصيل</Link>
                             </Button>
                         </div>
+                        <p className="text-small text-white/80">
+                            الاستلام يومياً 5:05 ص إلى 3 م · من غير تسجيل · بياناتك مش بتتشارك
+                        </p>
                     </div>
                 </div>
             </section>
 
-            {/* About Section */}
-            <section className="relative py-24 overflow-hidden bg-slate-950">
-                <div className="absolute top-20 right-10 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute bottom-20 left-10 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-
-                <div className="container mx-auto px-4 relative">
-                    <Reveal className="text-center mb-16">
-                        <Badge variant="amber" size="lg" className="mb-4">
-                            من نحن
-                        </Badge>
-                        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
-                            مبادرة{" "}
-                            <span className="text-transparent bg-clip-text bg-gradient-to-l from-amber-300 to-amber-500">
-                                زاد الخير
-                            </span>
-                        </h2>
-                        <p className="text-lg text-white/60 max-w-2xl mx-auto">
-                            مجموعة شبابية تطوعية من مدينة السادات، جمعنا حب الخير والرغبة في إحياء
-                            الأجواء الرمضانية
-                        </p>
-                    </Reveal>
-
-                    <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
-                        {features.map((feature, index) => {
-                            const Icon = feature.icon;
-                            return (
-                                <Reveal key={feature.title} delayMs={index * 150}>
-                                    <div className="group relative h-full p-8 rounded-3xl bg-white/5 backdrop-blur-sm border border-white/10 shadow-lg transition-all duration-300 hover:shadow-2xl hover:shadow-amber-500/10 hover:-translate-y-2 hover:border-amber-500/30 hover:bg-white/10">
-                                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-600/10 text-amber-400 mb-6 transition-transform group-hover:scale-110 group-hover:rotate-3">
-                                            <Icon className="w-8 h-8" />
-                                        </div>
-                                        <h3 className="text-xl font-bold text-white mb-3">
-                                            {feature.title}
-                                        </h3>
-                                        <p className="text-white/60 leading-relaxed">
-                                            {feature.description}
-                                        </p>
-                                    </div>
-                                </Reveal>
-                            );
-                        })}
-                    </div>
-
-                    <Reveal
-                        delayMs={300}
-                        className="mt-16 p-8 md:p-12 rounded-3xl bg-gradient-to-br from-amber-500/10 via-white/5 to-teal-500/10 border border-white/10"
-                    >
-                        <div className="text-center max-w-3xl mx-auto">
-                            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 mb-6">
-                                <Star className="w-6 h-6 fill-amber-400" />
+            {/* 2. Trust Strip */}
+            <section aria-label="مميزات المبادرة" className="bg-surface border-b border-line">
+                <div className="container-page py-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                        {trustItems.map(({ icon: Icon, label }) => (
+                            <div
+                                key={label}
+                                className="flex items-center justify-start sm:justify-center gap-2.5 text-small font-semibold text-ink"
+                            >
+                                <Icon className="size-5 text-brand shrink-0" aria-hidden="true" />
+                                <span>{label}</span>
                             </div>
-                            <p className="text-xl md:text-2xl text-white/90 font-medium leading-relaxed">
-                                نسعى ليكون رمضان هذا العام مختلفاً، بحيث{" "}
-                                <span className="text-transparent bg-clip-text bg-gradient-to-l from-amber-300 to-amber-500 font-bold">
-                                    لا يبقى أي شخص دون طعام إفطار
-                                </span>
-                                ، من خلال جمع الطعام والمواد الغذائية وتوصيلها للمتعففين بكل حب
-                                وكرامة.
-                            </p>
-                        </div>
-                    </Reveal>
-                </div>
-            </section>
-
-            {/* Religious Content Section */}
-            <section className="relative py-24 overflow-hidden bg-slate-900">
-                <div className="absolute inset-0 pattern-overlay opacity-50 pointer-events-none" />
-                <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-
-                <div className="container mx-auto px-4 relative">
-                    <Reveal className="text-center mb-16">
-                        <Badge variant="amber" size="lg" className="mb-4">
-                            الثواب والأجر
-                        </Badge>
-                        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
-                            فضل{" "}
-                            <span className="text-transparent bg-clip-text bg-gradient-to-l from-amber-300 to-amber-500">
-                                العطاء
-                            </span>
-                        </h2>
-                        <p className="text-lg text-white/60">
-                            من القرآن الكريم والسنة النبوية الشريفة
-                        </p>
-                    </Reveal>
-
-                    <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
-                        {religiousContent.map((item, index) => (
-                            <Reveal key={item.title} delayMs={index * 150}>
-                                <div
-                                    className={`group relative h-full p-8 rounded-3xl bg-gradient-to-br ${item.gradient} backdrop-blur-sm border border-white/10 shadow-xl transition-all duration-500 hover:shadow-2xl hover:-translate-y-3 hover:border-amber-500/30 overflow-hidden`}
-                                >
-                                    <div className="absolute top-0 left-0 w-24 h-24 bg-amber-500/10 rounded-br-full -ml-8 -mt-8 transition-all group-hover:scale-150 group-hover:bg-amber-500/15" />
-                                    <div className="absolute top-6 left-6 px-3 py-1 rounded-full bg-slate-950/50 backdrop-blur-sm text-xs font-medium text-white/70 border border-white/10">
-                                        {item.type === "quran" ? "آية" : "حديث"}
-                                    </div>
-                                    <h3 className="text-xl font-bold text-amber-400 mb-4 mt-8">
-                                        {item.title}
-                                    </h3>
-                                    <p className="text-lg leading-loose text-white/90 font-medium mb-6">
-                                        «{item.content}»
-                                    </p>
-                                    <div className="pt-4 border-t border-white/10">
-                                        <p className="text-sm text-white/60">{item.source}</p>
-                                    </div>
-                                </div>
-                            </Reveal>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* FAQ Section */}
-            <section id="faq" className="relative py-24 bg-slate-950 overflow-hidden">
-                <div className="absolute right-0 top-1/2 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl -translate-y-1/2 pointer-events-none" />
-                <div className="container mx-auto px-4 relative">
-                    <Reveal className="text-center mb-12">
-                        <Badge variant="amber" size="lg" className="mb-4">
+            {/* 3. About Section */}
+            <section id="about" className="bg-canvas py-14 md:py-20">
+                <div className="container-page">
+                    <div className="text-center max-w-[68ch] mx-auto mb-10 md:mb-12">
+                        <Badge variant="amber" className="mb-4">
+                            عن المبادرة
+                        </Badge>
+                        <h2 className="text-h1 font-bold text-ink mb-4">
+                            مبادرة {SITE.name}
+                        </h2>
+                        <p className="text-body-lg text-ink-2">
+                            مجموعة شبابية من مدينة السادات، بنجمع طعام الإفطار من أهل المدينة ونوصله لأسر متعففة بكل كرامة وسرية.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {features.map(({ icon: Icon, title, description }) => (
+                            <div
+                                key={title}
+                                className="rounded-[14px] border border-line bg-surface p-6"
+                            >
+                                <div className="size-10 rounded-[10px] bg-brand-soft text-brand flex items-center justify-center mb-4">
+                                    <Icon className="size-5" aria-hidden="true" />
+                                </div>
+                                <h3 className="text-h3 text-ink mb-2">{title}</h3>
+                                <p className="text-body text-ink-2">{description}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* 4. How It Works */}
+            <section className="bg-surface border-y border-line py-14 md:py-20">
+                <div className="container-page">
+                    <div className="text-center max-w-[68ch] mx-auto mb-10 md:mb-12">
+                        <h2 className="text-h1 font-bold text-ink mb-3">
+                            كيف يتم التبرع؟
+                        </h2>
+                        <p className="text-body-lg text-ink-2">
+                            ثلاث خطوات بسيطة لإيصال وجبتك لمستحقيها.
+                        </p>
+                    </div>
+
+                    <ol className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {steps.map((step, index) => (
+                            <li
+                                key={step.title}
+                                className="rounded-[14px] border border-line bg-canvas p-6"
+                            >
+                                <span className="size-8 rounded-full bg-brand-soft text-brand text-small font-bold inline-flex items-center justify-center tabular-nums mb-4">
+                                    {index + 1}
+                                </span>
+                                <h3 className="text-h3 text-ink mb-2">{step.title}</h3>
+                                <p className="text-body text-ink-2">{step.description}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
+
+            {/* 5. Verse Band */}
+            <section aria-label="آية قرآنية" className="bg-surface-2 py-14 md:py-20">
+                <div className="container-page text-center max-w-3xl">
+                    <blockquote className="font-serif text-[22px] leading-[2] text-ink mb-4">
+                        «وَيُطْعِمُونَ الطَّعَامَ عَلَىٰ حُبِّهِ مِسْكِينًا وَيَتِيمًا وَأَسِيرًا ۝ إِنَّمَا نُطْعِمُكُمْ لِوَجْهِ اللَّهِ لَا نُرِيدُ مِنكُمْ جَزَاءً وَلَا شُكُورًا»
+                    </blockquote>
+                    <p className="text-small text-ink-2">سورة الإنسان: 8-9</p>
+                </div>
+            </section>
+
+            {/* 6. FAQ Section */}
+            <section id="faq" className="bg-canvas py-14 md:py-20">
+                <div className="container-page">
+                    <div className="text-center max-w-[68ch] mx-auto mb-10 md:mb-12">
+                        <Badge variant="amber" className="mb-4">
                             الأسئلة الشائعة
                         </Badge>
-                        <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+                        <h2 className="text-h1 font-bold text-ink mb-3">
                             كل ما تريد معرفته
                         </h2>
-                        <p className="text-white/60 max-w-xl mx-auto">
+                        <p className="text-body-lg text-ink-2">
                             أجوبة على أكثر الأسئلة شيوعاً حول المبادرة
                         </p>
-                    </Reveal>
+                    </div>
                     <FaqAccordion items={faqs} />
                 </div>
             </section>
 
-            {/* Final CTA Section */}
-            <section className="relative py-24 overflow-hidden bg-slate-900">
-                <div className="absolute top-0 right-1/4 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl animate-pulse-soft pointer-events-none" />
-                <div
-                    className="absolute bottom-0 left-1/4 w-80 h-80 bg-teal-500/15 rounded-full blur-3xl animate-pulse-soft pointer-events-none"
-                    style={{ animationDelay: "1s" }}
-                />
-
-                <Reveal className="container mx-auto px-4 relative max-w-3xl text-center">
-                    <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-500/20 text-amber-400 mb-8 animate-float">
-                        <Heart className="w-10 h-10" />
-                    </div>
-                    <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
-                        جاهز للمساهمة في{" "}
-                        <span className="text-transparent bg-clip-text bg-gradient-to-l from-amber-300 to-amber-500">
-                            الخير
-                        </span>
-                        ؟
-                    </h2>
-                    <p className="text-xl text-white/60 mb-10 max-w-xl mx-auto">
-                        كل وجبة يمكن أن تكون إفطار شخص محتاج
-                        <br />
-                        <span className="text-amber-400 font-medium">ابدأ رحلة العطاء الآن</span>
+            {/* 7. Final CTA */}
+            <section className="bg-brand-soft border-t border-line py-14 md:py-20">
+                <div className="container-page text-center max-w-2xl">
+                    <h2 className="text-h1 font-bold text-ink mb-3">جاهز تساهم؟</h2>
+                    <p className="text-body-lg text-ink-2 mb-8">
+                        وجبة واحدة بتفرق. ابدأ بتبرعك دلوقتي.
                     </p>
-                    <Button
-                        asChild
-                        size="xl"
-                        className="px-10 h-16 text-xl shadow-2xl shadow-amber-500/30 hover:scale-105 hover:shadow-amber-500/50"
-                    >
-                        <Link href="/donate">
-                            <Gift className="w-6 h-6" aria-hidden="true" />
-                            ابدأ التبرع الآن
-                        </Link>
-                    </Button>
-                    <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-white/60 text-sm">
-                        <span className="flex items-center gap-2">
-                            <CheckCircle2 className="w-5 h-5 text-green-400" />
-                            سري وآمن
-                        </span>
-                        <span className="flex items-center gap-2">
-                            <CheckCircle2 className="w-5 h-5 text-green-400" />
-                            بكل كرامة
-                        </span>
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <Button asChild size="xl" className="w-full sm:w-auto">
+                            <Link href="/donate">تبرع بالطعام</Link>
+                        </Button>
+                        <Button asChild variant="link" size="lg">
+                            <a
+                                href={SITE.whatsapp}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                كلمنا على واتساب
+                            </a>
+                        </Button>
                     </div>
-                </Reveal>
-            </section>
-
-            {/* Feedback Section */}
-            <section className="py-16 bg-slate-950">
-                <div className="container mx-auto px-4">
-                    <Reveal className="max-w-2xl mx-auto">
-                        <div className="relative p-8 rounded-3xl bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm border border-white/10 overflow-hidden">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
-                            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-teal-500/20 text-teal-400 mb-6">
-                                <MessageCircle className="w-7 h-7" />
-                            </div>
-                            <h2 className="text-2xl font-bold text-white mb-3">شاركنا رأيك</h2>
-                            <p className="text-white/60 mb-6 leading-relaxed">
-                                نرحب بملاحظاتكم واقتراحاتكم لتطوير المبادرة. سواء كانت عن النظام أو
-                                طريقة العمل أو الفكرة نفسها، تواصلوا معنا عبر:
-                            </p>
-                            <div className="flex flex-col sm:flex-row gap-4">
-                                <a
-                                    href={WHATSAPP_URL}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex-1 flex items-center justify-center gap-3 px-6 py-4 rounded-xl bg-green-500/10 hover:bg-green-500/20 border border-green-500/30 hover:border-green-500/50 text-green-400 font-medium transition-all duration-300 hover:scale-[1.02]"
-                                >
-                                    <MessageCircle className="w-5 h-5" />
-                                    واتساب
-                                </a>
-                                <a
-                                    href={`mailto:${CONTACT_EMAIL}`}
-                                    className="flex-1 flex items-center justify-center gap-3 px-6 py-4 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500/50 text-amber-400 font-medium transition-all duration-300 hover:scale-[1.02]"
-                                >
-                                    <Mail className="w-5 h-5" />
-                                    <span dir="ltr">{CONTACT_EMAIL}</span>
-                                </a>
-                            </div>
-                        </div>
-                    </Reveal>
                 </div>
             </section>
         </div>

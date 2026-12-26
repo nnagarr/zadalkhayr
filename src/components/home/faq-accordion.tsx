@@ -38,18 +38,14 @@ export function FaqAccordion({ items }: { items: FaqItemData[] }) {
     }, [openIndex, items.length]);
 
     return (
-        <div className="max-w-2xl mx-auto space-y-4">
+        <div className="max-w-2xl mx-auto space-y-3">
             {items.map((faq, index) => {
                 const isOpen = openIndex === index;
                 const panelId = `faq-panel-${index}`;
                 return (
                     <div
                         key={faq.question}
-                        className={`w-full rounded-2xl transition-all duration-300 backdrop-blur-sm border ${
-                            isOpen
-                                ? "bg-amber-500/10 border-amber-500/30 shadow-lg shadow-amber-500/10"
-                                : "bg-white/5 hover:bg-white/10 border-white/10 hover:border-amber-500/20 hover:shadow-md"
-                        }`}
+                        className="w-full rounded-[14px] border border-line bg-surface"
                     >
                         <h3 className="m-0">
                             <button
@@ -57,19 +53,17 @@ export function FaqAccordion({ items }: { items: FaqItemData[] }) {
                                 onClick={() => setOpenIndex(isOpen ? null : index)}
                                 aria-expanded={isOpen}
                                 aria-controls={panelId}
-                                className="w-full text-right p-6 flex items-center justify-between gap-4 cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="w-full text-start px-5 py-4 md:px-6 md:py-5 flex items-center justify-between gap-4 cursor-pointer rounded-[14px] focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2"
                             >
-                                <span className="text-lg font-bold text-white flex-1 text-right">
+                                <span className="text-[18px] leading-[28px] font-semibold text-ink flex-1 text-start">
                                     {faq.question}
                                 </span>
-                                <span
-                                    className={`shrink-0 w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center transition-transform duration-300 ${
-                                        isOpen ? "rotate-180" : ""
+                                <ChevronDown
+                                    className={`size-5 shrink-0 text-ink-3 transition-transform duration-150 ${
+                                        isOpen ? "rotate-180 text-brand" : ""
                                     }`}
                                     aria-hidden="true"
-                                >
-                                    <ChevronDown className="w-4 h-4 text-amber-400" />
-                                </span>
+                                />
                             </button>
                         </h3>
                         <div
@@ -79,8 +73,8 @@ export function FaqAccordion({ items }: { items: FaqItemData[] }) {
                             id={panelId}
                             hidden={!isOpen}
                         >
-                            <div className="px-6 pb-6">
-                                <p className="text-white/70 leading-relaxed pe-2 border-s-2 border-amber-500/30 ps-3">
+                            <div className="px-5 pb-5 md:px-6 md:pb-6">
+                                <p className="text-body text-ink-2 max-w-[68ch]">
                                     {faq.answer}
                                 </p>
                             </div>

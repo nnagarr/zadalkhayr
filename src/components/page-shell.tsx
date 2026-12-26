@@ -24,48 +24,23 @@ interface PageShellProps {
 
 /**
  * Canonical outer wrapper for inner pages.
- * Keeps background, header offset, ambient glow, container padding, and max-width uniform.
+ * Keeps background, container padding, and max-width uniform.
+ * The `glow` prop is kept for API compatibility and is intentionally a no-op.
  */
 export function PageShell({
     children,
     width = "full",
-    glow = "amber",
+    glow: _glow = "none",
     className,
     containerClassName,
 }: PageShellProps) {
-    return (
-        <div
-            className={cn(
-                "min-h-screen bg-slate-950 -mt-16 md:-mt-20 pt-16 md:pt-20 relative overflow-x-clip",
-                className
-            )}
-        >
-            {glow !== "none" && (
-                <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-                    {glow === "amber" && (
-                        <>
-                            <div className="absolute top-1/4 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl" />
-                            <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl" />
-                        </>
-                    )}
-                    {glow === "teal" && (
-                        <>
-                            <div className="absolute top-1/4 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl" />
-                            <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl" />
-                        </>
-                    )}
-                    {glow === "success" && (
-                        <>
-                            <div className="absolute top-1/4 right-0 w-96 h-96 bg-green-500/10 rounded-full blur-3xl" />
-                            <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl" />
-                        </>
-                    )}
-                </div>
-            )}
+    void _glow;
 
+    return (
+        <div className={cn("bg-canvas", className)}>
             <div
                 className={cn(
-                    "container mx-auto px-4 py-8 md:py-12 relative",
+                    "container-page py-14 md:py-20",
                     WIDTH_CLASSES[width],
                     containerClassName
                 )}
@@ -91,11 +66,11 @@ export function BackLink({
         <Link
             href={href}
             className={cn(
-                "inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors mb-6 md:mb-8 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex items-center gap-1.5 text-small text-ink-2 hover:text-ink transition-colors mb-6 md:mb-8 rounded-[6px] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2",
                 className
             )}
         >
-            <ChevronLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <ChevronLeft className="size-4 shrink-0" aria-hidden="true" />
             <span>{label}</span>
         </Link>
     );
@@ -121,23 +96,16 @@ export function PageHeader({
     return (
         <div className={cn("text-center", compact ? "mb-8" : "mb-10 md:mb-12", className)}>
             {eyebrow && (
-                <Badge variant="amber" size="lg" className="mb-4">
+                <Badge variant="amber" className="mb-4">
                     {eyebrow}
                 </Badge>
             )}
-            {icon && <div className="mb-6 flex justify-center">{icon}</div>}
-            <h1
-                className={cn(
-                    "font-bold text-white mb-3 md:mb-4",
-                    compact
-                        ? "text-3xl md:text-4xl"
-                        : "text-3xl md:text-4xl lg:text-5xl"
-                )}
-            >
+            {icon && <div className="mb-5 flex justify-center">{icon}</div>}
+            <h1 className="text-h1 font-bold text-ink mb-3">
                 {title}
             </h1>
             {subtitle && (
-                <p className="text-base md:text-lg text-white/60 max-w-2xl mx-auto">
+                <p className="text-body-lg text-ink-2 max-w-[68ch] mx-auto">
                     {subtitle}
                 </p>
             )}

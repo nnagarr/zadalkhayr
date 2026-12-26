@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { AlertTriangle, Heart, Scale, ShieldCheck, Truck } from "lucide-react";
 import { JsonLd } from "@/components/json-ld";
 import { BackLink, PageHeader, PageShell } from "@/components/page-shell";
 import { buildBreadcrumbJsonLd, buildPublicMetadata } from "@/lib/seo";
@@ -18,9 +17,8 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd([
 
 const termsSections = [
     {
-        icon: Scale,
+        id: "general",
         title: "مقدمة عامة",
-        color: "amber",
         content: [
             'مرحباً بكم في منصة "زاد الخير". باستخدامك لهذه المنصة سواء كنت متبرعاً أو متطوعاً، فإنك توافق على الالتزام بالشروط والأحكام التالية.',
             "تهدف هذه الشروط لضمان سلامة وجودة العملية الخيرية وتنظيم العلاقة بين جميع الأطراف.",
@@ -28,9 +26,8 @@ const termsSections = [
         ],
     },
     {
-        icon: Heart,
+        id: "donations",
         title: "شروط التبرع بالطعام",
-        color: "red",
         items: [
             "يجب أن يكون الطعام طازجاً وصالحاً للاستهلاك الآدمي وصحياً تماماً",
             "يجب تغليف الطعام بشكل نظيف وآمن لضمان عدم تعرضه للتلوث أثناء النقل",
@@ -39,9 +36,8 @@ const termsSections = [
         ],
     },
     {
-        icon: Truck,
+        id: "volunteering",
         title: "مجال التوصيل والتطوع",
-        color: "teal",
         items: [
             "التطوع للتوصيل هو مسؤولية وأمانة، يلتزم المتطوع بالحفاظ على الطعام وتوصيله في الوقت المحدد",
             "التعامل مع المستفيدين يجب أن يكون بقمة الاحترام وحفظ الكرامة والخصوصية",
@@ -49,9 +45,8 @@ const termsSections = [
         ],
     },
     {
-        icon: ShieldCheck,
+        id: "privacy",
         title: "الخصوصية وحماية البيانات",
-        color: "blue",
         items: [
             "نحن نحترم خصوصيتك ونلتزم بحماية بياناتك الشخصية",
             "لن يتم مشاركة بياناتك مع أي جهة خارجية دون موافقتك",
@@ -60,9 +55,8 @@ const termsSections = [
         ],
     },
     {
-        icon: AlertTriangle,
+        id: "disclaimer",
         title: "إخلاء المسؤولية",
-        color: "orange",
         content: [
             "تعمل منصة زاد الخير كوسيط تقني بين المتبرعين والمتطوعين والمحتاجين.",
             "نحن نبذل قصارى جهدنا للتحقق وضمان سير العملية بسلاسة، ولكننا لا نتحمل المسؤولية القانونية المباشرة عن جودة الطعام أو تصرفات الأفراد الشخصية خارج إطار المبادرة المنظم.",
@@ -70,126 +64,60 @@ const termsSections = [
     },
 ] as const;
 
-const colorClasses = {
-    amber: {
-        bg: "bg-amber-500/10",
-        border: "border-amber-500/20",
-        text: "text-amber-400",
-        dot: "bg-amber-400",
-        iconBg: "bg-amber-500/20",
-    },
-    red: {
-        bg: "bg-red-500/10",
-        border: "border-red-500/20",
-        text: "text-red-400",
-        dot: "bg-red-400",
-        iconBg: "bg-red-500/20",
-    },
-    teal: {
-        bg: "bg-teal-500/10",
-        border: "border-teal-500/20",
-        text: "text-teal-400",
-        dot: "bg-teal-400",
-        iconBg: "bg-teal-500/20",
-    },
-    blue: {
-        bg: "bg-blue-500/10",
-        border: "border-blue-500/20",
-        text: "text-blue-400",
-        dot: "bg-blue-400",
-        iconBg: "bg-blue-500/20",
-    },
-    orange: {
-        bg: "bg-orange-500/10",
-        border: "border-orange-500/20",
-        text: "text-orange-400",
-        dot: "bg-orange-400",
-        iconBg: "bg-orange-500/20",
-    },
-} as const;
-
 export default function TermsPage() {
     return (
-        <PageShell width="medium" glow="amber">
+        <PageShell width="medium">
             <JsonLd data={breadcrumbJsonLd} />
             <BackLink />
 
             <PageHeader
                 eyebrow="القانونية"
-                title={
-                    <>
-                        الشروط{" "}
-                        <span className="text-transparent bg-clip-text bg-gradient-to-l from-amber-300 to-amber-500">
-                            والأحكام
-                        </span>
-                    </>
-                }
+                title="الشروط والأحكام"
                 subtitle="سياسة الاستخدام والمشاركة في مبادرة زاد الخير"
             />
 
-            <div className="space-y-6">
-                {termsSections.map((section) => {
-                    const colors = colorClasses[section.color];
-                    const Icon = section.icon;
-                    return (
-                        <div
-                            key={section.title}
-                            className={`rounded-2xl ${colors.bg} border ${colors.border} overflow-hidden`}
-                        >
-                            <div className="p-6 flex items-center gap-4 border-b border-white/5">
-                                <div
-                                    className={`w-12 h-12 rounded-xl ${colors.iconBg} ${colors.text} flex items-center justify-center shrink-0`}
-                                >
-                                    <Icon className="w-6 h-6" aria-hidden="true" />
-                                </div>
-                                <h2 className="text-xl font-bold text-white">{section.title}</h2>
+            <article className="bg-surface rounded-[14px] border border-line p-6 md:p-8 divide-y divide-line">
+                {termsSections.map((section) => (
+                    <section
+                        key={section.id}
+                        id={section.id}
+                        className="py-6 first:pt-0 last:pb-0 scroll-mt-24"
+                    >
+                        <h2 className="text-h3 font-semibold text-ink mb-3">
+                            {section.title}
+                        </h2>
+
+                        {"content" in section ? (
+                            <div className="space-y-3">
+                                {section.content.map((paragraph) => (
+                                    <p
+                                        key={paragraph}
+                                        className="text-body text-ink-2 max-w-[68ch]"
+                                    >
+                                        {paragraph}
+                                    </p>
+                                ))}
                             </div>
+                        ) : (
+                            <ul className="list-disc list-inside space-y-2 text-body text-ink-2">
+                                {section.items.map((item) => (
+                                    <li key={item}>{item}</li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                ))}
+            </article>
 
-                            <div className="p-6 pt-4">
-                                {"content" in section ? (
-                                    <div className="space-y-4">
-                                        {section.content.map((paragraph) => (
-                                            <p
-                                                key={paragraph}
-                                                className="text-white/75 leading-relaxed"
-                                            >
-                                                {paragraph}
-                                            </p>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <ul className="space-y-3">
-                                        {section.items.map((item) => (
-                                            <li key={item} className="flex items-start gap-3">
-                                                <span
-                                                    className={`w-2 h-2 mt-2 rounded-full ${colors.dot} shrink-0`}
-                                                    aria-hidden="true"
-                                                />
-                                                <span className="text-white/75">{item}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-
-            <div className="mt-12">
-                <div className="p-6 rounded-2xl bg-white/5 border border-white/10 text-center">
-                    <p className="text-white/65 text-sm">
-                        باستخدامك للمنصة، فإنك توافق على هذه الشروط والأحكام
-                    </p>
-                </div>
-            </div>
-
-            <div className="mt-8 text-center">
-                <p className="text-white/60 text-sm">
+            <div className="mt-8 text-center space-y-2">
+                <p className="text-small text-ink-2">
+                    باستخدامك للمنصة، فإنك توافق على هذه الشروط والأحكام
+                </p>
+                <p className="text-small text-ink-2">
                     لديك استفسار؟{" "}
                     <Link
                         href="/contact"
-                        className="text-amber-400 hover:text-amber-300 transition-colors"
+                        className="text-brand font-semibold hover:text-brand-strong underline-offset-4 hover:underline"
                     >
                         تواصل معنا
                     </Link>

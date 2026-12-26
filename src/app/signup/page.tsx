@@ -19,7 +19,7 @@ export default function SignupPage() {
     return (
         <AuthShell title="إنشاء حساب جديد" subtitle="انضم إلى مجتمع زاد الخير">
             <form action={action} className="space-y-5">
-                <div className="space-y-2">
+                <div>
                     <Label htmlFor="name">الاسم الكامل</Label>
                     <AuthInput
                         id="name"
@@ -29,12 +29,12 @@ export default function SignupPage() {
                         required
                         aria-invalid={Boolean(fieldErrors.name) || undefined}
                         aria-describedby={fieldErrors.name ? "name-error" : undefined}
-                        icon={<User className="w-5 h-5" />}
+                        icon={<User className="size-5" />}
                     />
                     <FieldError id="name-error" message={fieldErrors.name} />
                 </div>
 
-                <div className="space-y-2">
+                <div>
                     <Label htmlFor="phone">رقم الهاتف</Label>
                     <AuthInput
                         id="phone"
@@ -44,15 +44,15 @@ export default function SignupPage() {
                         placeholder="010xxxxxxxx"
                         required
                         dir="ltr"
-                        className="text-left"
+                        className="text-start tabular-nums"
                         aria-invalid={Boolean(fieldErrors.phone) || undefined}
                         aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
-                        icon={<Phone className="w-5 h-5" />}
+                        icon={<Phone className="size-5" />}
                     />
                     <FieldError id="phone-error" message={fieldErrors.phone} />
                 </div>
 
-                <div className="space-y-2">
+                <div>
                     <Label htmlFor="password">كلمة المرور</Label>
                     <AuthInput
                         id="password"
@@ -67,7 +67,7 @@ export default function SignupPage() {
                         aria-describedby={
                             fieldErrors.password ? "password-hint password-error" : "password-hint"
                         }
-                        icon={<Lock className="w-5 h-5" />}
+                        icon={<Lock className="size-5" />}
                         rightElement={
                             <Button
                                 type="button"
@@ -76,35 +76,38 @@ export default function SignupPage() {
                                 onClick={() => setShowPassword((prev) => !prev)}
                                 aria-pressed={showPassword}
                                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                                className="text-white/55 hover:text-white"
+                                className="text-ink-3 hover:text-ink"
                             >
                                 {showPassword ? (
-                                    <EyeOff className="w-5 h-5" aria-hidden="true" />
+                                    <EyeOff className="size-5" aria-hidden="true" />
                                 ) : (
-                                    <Eye className="w-5 h-5" aria-hidden="true" />
+                                    <Eye className="size-5" aria-hidden="true" />
                                 )}
                             </Button>
                         }
                     />
                     <FieldError id="password-error" message={fieldErrors.password} />
-                    <p id="password-hint" className="text-white/55 text-xs">
+                    <p id="password-hint" className="text-ink-3 text-caption mt-1.5">
                         يجب أن تكون كلمة المرور 6 أحرف على الأقل
                     </p>
                 </div>
 
                 <FormError error={formError} />
 
-                <p className="text-white/55 text-xs text-center">
+                <p className="text-ink-3 text-caption text-center">
                     بالتسجيل، أنت توافق على{" "}
-                    <Link href="/terms" className="text-amber-400 hover:text-amber-300">
+                    <Link
+                        href="/terms"
+                        className="text-brand hover:text-brand-strong underline-offset-4 hover:underline"
+                    >
                         الشروط والأحكام
                     </Link>
                 </p>
 
-                <Button type="submit" size="lg" disabled={isPending} className="w-full text-base">
+                <Button type="submit" size="lg" disabled={isPending} className="w-full">
                     {isPending ? (
                         <>
-                            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                            <Loader2 className="size-5 animate-spin" aria-hidden="true" />
                             جاري إنشاء الحساب...
                         </>
                     ) : (
@@ -114,18 +117,18 @@ export default function SignupPage() {
 
                 <div className="relative my-6">
                     <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-white/10" />
+                        <div className="w-full border-t border-line" />
                     </div>
-                    <div className="relative flex justify-center text-sm">
-                        <span className="px-4 bg-slate-950 text-white/55">أو</span>
+                    <div className="relative flex justify-center text-small">
+                        <span className="px-3 bg-surface text-ink-3">أو</span>
                     </div>
                 </div>
 
-                <p className="text-center text-white/60">
+                <p className="text-center text-small text-ink-2">
                     لديك حساب بالفعل؟{" "}
                     <Link
                         href="/login"
-                        className="text-amber-400 hover:text-amber-300 font-bold transition-colors"
+                        className="text-brand hover:text-brand-strong font-semibold transition-colors rounded-[4px] focus-visible:outline-2 focus-visible:outline-brand"
                     >
                         تسجيل الدخول
                     </Link>

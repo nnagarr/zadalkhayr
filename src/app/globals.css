@@ -1,127 +1,168 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-cairo), sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+:root {
+  color-scheme: light;
+  --canvas: #FAF8F5;
+  --surface: #FFFFFF;
+  --surface-2: #F4F1EC;
+  --line: #E6E0D6;
+  --ink: #1C1917;
+  --ink-2: #57534E;
+  --ink-3: #78716C;
+  --brand: #B45309;
+  --brand-strong: #92400E;
+  --brand-soft: #FDF6E9;
+  --teal: #0F766E;
+  --teal-soft: #ECFDF5;
+  --success: #15803D;
+  --danger: #B91C1C;
+  --info: #1D4ED8;
 }
 
-/*
- * Canonical theme: dark slate canvas with warm amber primary and deep teal accent.
- * Defining dark tokens directly on :root guarantees every primitive (Card, Select,
- * Dialog, Input, Button, scrollbars, native date pickers) matches the product's
- * actual dark-glass visual identity without per-component overrides.
- */
-:root {
-  color-scheme: dark;
-  --radius: 0.75rem;
+@theme inline {
+  --font-sans: var(--font-cairo), system-ui, sans-serif;
+  --font-serif: var(--font-amiri), "Traditional Arabic", serif;
 
-  /* Canvas & surfaces (aligned with Tailwind slate-950 / slate-900 glass) */
-  --background: #020617;
-  --foreground: #f8fafc;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
 
-  --card: rgba(255, 255, 255, 0.05);
-  --card-foreground: #f8fafc;
+  /* shadcn aliases so existing primitives keep working */
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--brand);
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--ink-2);
+  --color-accent: var(--brand-soft);
+  --color-accent-foreground: var(--brand-strong);
+  --color-destructive: var(--danger);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--brand);
 
-  --popover: #0f172a;
-  --popover-foreground: #f8fafc;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --radius-2xl: 14px;
+  --radius-3xl: 14px;
+  --radius-4xl: 14px;
+}
 
-  /* Primary: Warm Amber (رمضاني) */
-  --primary: #f59e0b;
-  --primary-foreground: #0f172a;
+@utility container-page {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
 
-  /* Secondary: Translucent Glass */
-  --secondary: rgba(255, 255, 255, 0.1);
-  --secondary-foreground: #f8fafc;
+@media (min-width: 768px) {
+  .container-page {
+    padding-inline: 2rem;
+  }
+}
 
-  /* Muted: Accessible light-on-dark secondary text (>= 5:1 on slate-950) */
-  --muted: rgba(255, 255, 255, 0.05);
-  --muted-foreground: rgba(255, 255, 255, 0.6);
+@layer components {
+  .text-display {
+    font-size: 2rem;
+    line-height: 2.5rem;
+    font-weight: 700;
+  }
+  .text-h1 {
+    font-size: 1.75rem;
+    line-height: 2.375rem;
+    font-weight: 700;
+  }
+  .text-h2 {
+    font-size: 1.375rem;
+    line-height: 2rem;
+    font-weight: 700;
+  }
+  .text-h3 {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+  }
+  .text-body-lg {
+    font-size: 1.0625rem;
+    line-height: 1.875rem;
+    font-weight: 400;
+  }
+  .text-body {
+    font-size: 1rem;
+    line-height: 1.75rem;
+    font-weight: 400;
+  }
+  .text-small {
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    font-weight: 400;
+  }
+  .text-caption {
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    font-weight: 500;
+  }
 
-  /* Accent: Deep Teal (إسلامي / volunteer domain) */
-  --accent: #14b8a6;
-  --accent-foreground: #f8fafc;
-
-  /* Semantic destructive */
-  --destructive: #ef4444;
-
-  /* Borders & focus rings */
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.15);
-  --ring: #f59e0b;
-
-  /* Charts */
-  --chart-1: #f59e0b;
-  --chart-2: #14b8a6;
-  --chart-3: #22c55e;
-  --chart-4: #f97316;
-  --chart-5: #ec4899;
-
-  /* Sidebar */
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #f59e0b;
-  --sidebar-primary-foreground: #0f172a;
-  --sidebar-accent: rgba(255, 255, 255, 0.08);
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #f59e0b;
+  @media (min-width: 768px) {
+    .text-display {
+      font-size: 2.5rem;
+      line-height: 3rem;
+    }
+    .text-h1 {
+      font-size: 2rem;
+      line-height: 2.625rem;
+    }
+    .text-h2 {
+      font-size: 1.5rem;
+      line-height: 2.125rem;
+    }
+    .text-h3 {
+      font-size: 1.25rem;
+      line-height: 1.875rem;
+    }
+    .text-body-lg {
+      font-size: 1.125rem;
+      line-height: 2rem;
+    }
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-line;
   }
 
   body {
-    @apply bg-background text-foreground;
+    background: var(--canvas);
+    color: var(--ink);
+    @apply font-sans;
   }
 
-  /* RTL-specific adjustments */
-  [dir="rtl"] {
-    text-align: right;
+  h1, h2, h3, h4 {
+    text-wrap: balance;
   }
 
-  /* Smooth scrolling (respecting reduced motion) */
   html {
     scroll-behavior: smooth;
   }
@@ -130,89 +171,19 @@
     html {
       scroll-behavior: auto;
     }
-  }
-}
-
-/* Custom utility classes */
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .font-quran {
-    font-family: "Amiri", "Traditional Arabic", serif;
-  }
-
-  /* Subtle accessible skip link */
-  .skip-link {
-    position: fixed;
-    inset-block-start: -100%;
-    inset-inline-start: 1rem;
-    z-index: 100;
-    padding: 0.75rem 1.25rem;
-    border-radius: var(--radius-lg);
-    background: var(--primary);
-    color: var(--primary-foreground);
-    font-weight: 700;
-    transition: inset-block-start 150ms ease;
-  }
-
-  .skip-link:focus-visible {
-    inset-block-start: 1rem;
-    outline: 3px solid var(--foreground);
-    outline-offset: 2px;
-  }
-
-  /* Islamic pattern overlay (subtle) */
-  .pattern-overlay {
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4a373' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  }
-
-  /* Animations */
-  .animate-float {
-    animation: float 4s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0) rotate(0deg);
-    }
-
-    50% {
-      transform: translateY(-15px) rotate(2deg);
-    }
-  }
-
-  .animate-pulse-soft {
-    animation: pulse-soft 3s ease-in-out infinite;
-  }
-
-  @keyframes pulse-soft {
-    0%,
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    50% {
-      opacity: 0.6;
-      transform: scale(1.05);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .animate-float,
-    .animate-pulse-soft {
-      animation: none;
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
     }
   }
 }
 
 /* Native dialog backdrop styling */
 dialog::backdrop {
-  background: rgba(2, 6, 23, 0.75);
-  backdrop-filter: blur(4px);
+  background: rgba(28, 25, 23, 0.45);
 }
 
 /* Prevent scroll bleed when a modal dialog is open */

@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Cairo } from "next/font/google";
+import { Amiri, Cairo } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
-import { PWARegister } from "@/components/pwa-register";
 import { signOutAction } from "@/lib/auth-actions";
 import { SITE_URL } from "@/lib/constants";
 import {
@@ -19,11 +18,17 @@ import "./globals.css";
 const cairo = Cairo({
     variable: "--font-cairo",
     subsets: ["arabic", "latin"],
-    weight: ["300", "400", "500", "600", "700", "800"],
+    weight: ["400", "600", "700"],
+});
+
+const amiri = Amiri({
+    variable: "--font-amiri",
+    subsets: ["arabic", "latin"],
+    weight: ["400"],
 });
 
 export const viewport: Viewport = {
-    themeColor: "#020617",
+    themeColor: "#FAF8F5",
     width: "device-width",
     initialScale: 1,
 };
@@ -81,11 +86,14 @@ export default async function RootLayout({
     const isAdmin = dbUser?.role === "ADMIN";
 
     return (
-        <html lang="ar" dir="rtl" className="dark">
+        <html lang="ar" dir="rtl">
             <body
-                className={`${cairo.variable} font-sans antialiased min-h-screen flex flex-col bg-background text-foreground`}
+                className={`${cairo.variable} ${amiri.variable} font-sans antialiased min-h-screen flex flex-col bg-canvas text-ink`}
             >
-                <a href="#main-content" className="skip-link">
+                <a
+                    href="#main-content"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-50 focus:rounded-[10px] focus:bg-brand focus:px-4 focus:py-2.5 focus:text-small focus:font-semibold focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-ink"
+                >
                     تخطي إلى المحتوى الرئيسي
                 </a>
                 <Navbar
@@ -94,13 +102,12 @@ export default async function RootLayout({
                     isAdmin={isAdmin}
                     signOutAction={signOutAction}
                 />
-                <main id="main-content" tabIndex={-1} className="flex-1 pt-16 md:pt-20 outline-none">
+                <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
                     {children}
                 </main>
                 <Footer />
                 <SpeedInsights />
                 <Analytics />
-                <PWARegister />
             </body>
         </html>
     );

@@ -13,7 +13,9 @@ import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectContent,
+    SelectGroup,
     SelectItem,
+    SelectLabel,
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
@@ -23,9 +25,11 @@ import {
     STATUS_COLORS,
     STATUS_LABELS,
     VEHICLE_TYPE_LABELS,
+    ZONE_GROUPS,
     ZONE_LABELS,
 } from "@/lib/constants";
 import { formatCairoDate, formatScheduledDate } from "@/lib/egypt-time";
+import { toWesternDigits } from "@/lib/utils";
 import { MAX_LENGTHS } from "@/lib/validation-helpers";
 import {
     changePassword,
@@ -101,38 +105,36 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
     return (
         <div className="space-y-8">
             {/* Header Card */}
-            <div className="bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 md:gap-8">
-                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-4xl font-bold text-slate-950 shadow-xl shadow-amber-500/20 shrink-0">
+            <div className="bg-surface rounded-[14px] border border-line p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
+                <div className="size-20 rounded-full bg-brand-soft text-brand-strong flex items-center justify-center text-h1 font-bold shrink-0">
                     {user.name.charAt(0)}
                 </div>
-                <div className="text-center md:text-right space-y-2 flex-1">
-                    <h1 className="text-3xl font-bold text-white">{user.name}</h1>
-                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 text-white/60">
-                        <span dir="ltr" className="font-mono">
+                <div className="text-center md:text-start space-y-1.5 flex-1">
+                    <h1 className="text-h1 text-ink">{user.name}</h1>
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-small text-ink-2">
+                        <span dir="ltr" className="tabular-nums text-start">
                             {user.phone}
                         </span>
-                        <span>•</span>
-                        <span>عضو منذ {formatCairoDate(user.createdAt, "long")}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>عضو منذ {toWesternDigits(formatCairoDate(user.createdAt, "long"))}</span>
                     </div>
                 </div>
-                <div className="flex flex-col gap-2 w-full md:w-auto">
-                    <div className="bg-white/5 rounded-xl p-4 text-center min-w-[140px] border border-white/10">
-                        <p className="text-2xl font-bold text-amber-400">{donationsCount}</p>
-                        <p className="text-sm text-white/60">تبرع مساهم</p>
-                    </div>
+                <div className="bg-surface-2 rounded-[10px] border border-line px-6 py-4 text-center min-w-[140px]">
+                    <p className="text-h1 font-bold text-brand tabular-nums">{donationsCount}</p>
+                    <p className="text-small text-ink-2">تبرع مساهم</p>
                 </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid md:grid-cols-2 gap-6">
                 {/* Edit Profile Form */}
-                <div className="bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 p-6 md:p-8">
-                    <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-                        <User className="w-5 h-5 text-amber-400" />
-                        المعلومات الشخصية
+                <div className="bg-surface rounded-[14px] border border-line p-6">
+                    <h2 className="text-h3 text-ink mb-5 flex items-center gap-2">
+                        <User className="size-5 text-brand" aria-hidden="true" />
+                        بياناتك
                     </h2>
 
                     <form action={profileAction} className="space-y-4">
-                        <div className="space-y-2">
+                        <div>
                             <Label htmlFor="profile-name">الاسم</Label>
                             <Input
                                 id="profile-name"
@@ -145,13 +147,13 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                             <FieldError id="profile-name-error" message={profileErrors.name} />
                         </div>
 
-                        <div className="space-y-2 opacity-70">
+                        <div>
                             <Label htmlFor="profile-phone">رقم الهاتف (لا يمكن تغييره)</Label>
                             <Input
                                 id="profile-phone"
                                 value={user.phone}
                                 disabled
-                                className="text-left"
+                                className="text-start tabular-nums bg-surface-2"
                                 dir="ltr"
                             />
                         </div>
@@ -160,7 +162,6 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
 
                         <Button
                             type="submit"
-                            variant="secondary"
                             size="lg"
                             disabled={isProfilePending}
                             className="w-full"
@@ -171,14 +172,14 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                 </div>
 
                 {/* Change Password Form */}
-                <div className="bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 p-6 md:p-8">
-                    <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-                        <Lock className="w-5 h-5 text-amber-400" />
-                        تغيير كلمة المرور
+                <div className="bg-surface rounded-[14px] border border-line p-6">
+                    <h2 className="text-h3 text-ink mb-5 flex items-center gap-2">
+                        <Lock className="size-5 text-brand" aria-hidden="true" />
+                        كلمة المرور
                     </h2>
 
                     <form action={passwordAction} className="space-y-4">
-                        <div className="space-y-2">
+                        <div>
                             <Label htmlFor="current-password">كلمة المرور الحالية</Label>
                             <Input
                                 id="current-password"
@@ -190,7 +191,7 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                             <FieldError message={passwordErrors.currentPassword} />
                         </div>
 
-                        <div className="space-y-2">
+                        <div>
                             <Label htmlFor="new-password">كلمة المرور الجديدة</Label>
                             <Input
                                 id="new-password"
@@ -202,7 +203,7 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                             <FieldError message={passwordErrors.newPassword} />
                         </div>
 
-                        <div className="space-y-2">
+                        <div>
                             <Label htmlFor="confirm-password">تأكيد كلمة المرور الجديدة</Label>
                             <Input
                                 id="confirm-password"
@@ -229,15 +230,15 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                 </div>
 
                 {/* Address and Vehicle Information Form */}
-                <div className="bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 p-6 md:p-8 md:col-span-2">
-                    <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-                        <IdCard className="w-5 h-5 text-amber-400" />
+                <div className="bg-surface rounded-[14px] border border-line p-6 md:col-span-2">
+                    <h2 className="text-h3 text-ink mb-5 flex items-center gap-2">
+                        <IdCard className="size-5 text-brand" aria-hidden="true" />
                         بيانات العنوان والمركبة (للمتطوعين)
                     </h2>
 
-                    <form action={volunteerAction} className="space-y-6">
-                        <div className="grid md:grid-cols-2 gap-6">
-                            <div className="space-y-2">
+                    <form action={volunteerAction} className="space-y-5">
+                        <div className="grid md:grid-cols-2 gap-5">
+                            <div>
                                 <Label htmlFor="volunteer-vehicle">نوع المركبة</Label>
                                 <Select
                                     name="vehicleType"
@@ -257,17 +258,22 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                                 <FieldError message={volunteerErrors.vehicleType} />
                             </div>
 
-                            <div className="space-y-2">
+                            <div>
                                 <Label htmlFor="volunteer-zone">المنطقة</Label>
                                 <Select name="zone" defaultValue={user.zone || undefined}>
                                     <SelectTrigger id="volunteer-zone" className="w-full">
                                         <SelectValue placeholder="اختر المنطقة" />
                                     </SelectTrigger>
-                                    <SelectContent className="max-h-60">
-                                        {Object.entries(ZONE_LABELS).map(([key, label]) => (
-                                            <SelectItem key={key} value={key}>
-                                                {label}
-                                            </SelectItem>
+                                    <SelectContent>
+                                        {ZONE_GROUPS.map((group) => (
+                                            <SelectGroup key={group.label}>
+                                                <SelectLabel>{group.label}</SelectLabel>
+                                                {group.zones.map((zoneKey) => (
+                                                    <SelectItem key={zoneKey} value={zoneKey}>
+                                                        {ZONE_LABELS[zoneKey]}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectGroup>
                                         ))}
                                     </SelectContent>
                                 </Select>
@@ -275,7 +281,7 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                             </div>
                         </div>
 
-                        <div className="space-y-2">
+                        <div>
                             <Label htmlFor="volunteer-address">العنوان التفصيلي</Label>
                             <Textarea
                                 id="volunteer-address"
@@ -303,17 +309,17 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
             </div>
 
             {/* Donation History */}
-            <div className="space-y-6">
-                <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-                    <Clock className="w-6 h-6 text-amber-400" />
+            <div className="space-y-5">
+                <h2 className="text-h2 text-ink flex items-center gap-2">
+                    <Clock className="size-5 text-brand" aria-hidden="true" />
                     {donationsCount > donations.length
-                        ? `سجل التبرعات (${donations.length} من ${donationsCount})`
-                        : `سجل التبرعات (${donationsCount})`}
+                        ? `تبرعاتك (${donations.length} من ${donationsCount})`
+                        : `تبرعاتك (${donationsCount})`}
                 </h2>
 
                 {donations.length === 0 ? (
                     <EmptyState
-                        icon={<Package className="w-7 h-7" aria-hidden="true" />}
+                        icon={<Package className="size-6" aria-hidden="true" />}
                         title="لم تقم بأي تبرعات بعد"
                         description="شارك معنا في الخير وساهم في إطعام صائم"
                         action={
@@ -321,44 +327,42 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                                 <Link href="/donate">تبرع الآن</Link>
                             </Button>
                         }
-                        className="rounded-3xl p-12"
                     />
                 ) : (
-                    <div className="grid gap-4">
+                    <div className="grid gap-3">
                         {donations.map((donation) => (
                             <div
                                 key={donation.id}
-                                className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-4 md:p-6 transition-colors hover:border-amber-500/30"
+                                className="bg-surface rounded-[14px] border border-line p-4 md:p-5"
                             >
                                 <div className="flex items-start gap-4">
                                     <div
-                                        className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border ${STATUS_COLORS[donation.status]}`}
+                                        className={`size-10 rounded-[10px] flex items-center justify-center shrink-0 border ${STATUS_COLORS[donation.status]}`}
                                         aria-hidden="true"
                                     >
                                         {donation.status === "COMPLETED" ? (
-                                            <Check className="w-6 h-6" />
+                                            <Check className="size-5" />
                                         ) : donation.status === "CANCELLED" ? (
-                                            <X className="w-6 h-6" />
+                                            <X className="size-5" />
                                         ) : (
-                                            <Clock className="w-6 h-6" />
+                                            <Clock className="size-5" />
                                         )}
                                     </div>
-                                    <div>
+                                    <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                                            <h3 className="font-bold text-white text-lg">
+                                            <h3 className="text-body font-semibold text-ink tabular-nums">
                                                 {donation.quantity} وجبة
                                             </h3>
                                             <Badge className={STATUS_COLORS[donation.status]}>
                                                 {STATUS_LABELS[donation.status]}
                                             </Badge>
                                         </div>
-                                        <p className="text-white/65 text-sm mb-1">
+                                        <p className="text-small text-ink-2 mb-1">
                                             {donation.description}
                                         </p>
-                                        <p className="text-white/55 text-xs">
-                                            سجل بتاريخ {formatCairoDate(donation.createdAt, "long")}{" "}
-                                            • موعد التسليم{" "}
-                                            {formatScheduledDate(donation.scheduledDate)}
+                                        <p className="text-caption text-ink-3 tabular-nums">
+                                            سجل بتاريخ {toWesternDigits(formatCairoDate(donation.createdAt, "long"))} · موعد التسليم{" "}
+                                            {toWesternDigits(formatScheduledDate(donation.scheduledDate))}
                                         </p>
                                     </div>
                                 </div>
@@ -369,8 +373,8 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
             </div>
 
             {/* Logout Button */}
-            <form action={signOutAction} className="flex justify-center pt-4">
-                <Button type="submit" variant="destructive" size="xl" className="w-full md:w-auto px-10">
+            <form action={signOutAction} className="flex justify-center pt-2">
+                <Button type="submit" variant="destructive" size="lg" className="w-full sm:w-auto px-10">
                     تسجيل الخروج
                 </Button>
             </form>

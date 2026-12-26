@@ -86,8 +86,10 @@ export async function submitDonation(
 
     const { date: scheduledDate, isForTomorrow } = getScheduledDate();
 
+    let donationRef = "";
+
     try {
-        await db.donation.create({
+        const created = await db.donation.create({
             data: {
                 donorName,
                 donorPhone,
@@ -98,7 +100,9 @@ export async function submitDonation(
                 deliveryMethod,
                 scheduledDate,
             },
+            select: { id: true },
         });
+        donationRef = created.id.slice(-6).toUpperCase();
 
         revalidatePath("/admin");
         revalidatePath("/volunteer/dashboard");
@@ -110,5 +114,7 @@ export async function submitDonation(
         };
     }
 
-    redirect(`/success?method=${deliveryMethod}&tomorrow=${isForTomorrow}`);
+    redirect(
+        `/success?method=${deliveryMethod}&tomorrow=${isForTomorrow}&ref=${donationRef}&qty=${quantity}`
+    );
 }

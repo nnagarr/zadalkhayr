@@ -1,8 +1,8 @@
 "use client";
 
-import { memo, useCallback, useMemo, useState } from "react";
+import { Fragment, memo, useCallback, useMemo, useState } from "react";
 import type { DonationStatus } from "@prisma/client";
-import { Check, CheckCircle2, Clock, Loader2, Lock, Package, X } from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, Clock, Loader2, Lock, Package, X } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import {
     getCairoDateMidnightUTC,
     getDayDifferenceFromCairoMidnight,
 } from "@/lib/egypt-time";
+import { toWesternDigits } from "@/lib/utils";
 import { MAX_LENGTHS } from "@/lib/validation-helpers";
 import { updateDonation, type ActionResult } from "../actions";
 import type { AdminDonationDTO, AdminVolunteer } from "../types";
@@ -39,7 +40,7 @@ function getScheduleLabel(date: Date, todayMidnightMs: number) {
     const dayDiff = getDayDifferenceFromCairoMidnight(new Date(date), todayMidnightMs);
     if (dayDiff === 0) return "اليوم";
     if (dayDiff === 1) return "غداً";
-    return formatCairoDate(date);
+    return toWesternDigits(formatCairoDate(date));
 }
 
 export function DonationsTab({
@@ -93,14 +94,14 @@ export function DonationsTab({
     }, []);
 
     return (
-        <>
-            <div className="flex gap-4 flex-wrap bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-4 mb-4">
-                <div className="flex items-center gap-2">
-                    <Label htmlFor="donations-status-filter" className="text-white/75">
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-4 bg-surface rounded-[14px] border border-line p-4">
+                <div className="flex items-center gap-2.5">
+                    <Label htmlFor="donations-status-filter" className="mb-0 text-small text-ink-2">
                         الحالة:
                     </Label>
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                        <SelectTrigger id="donations-status-filter" className="w-40">
+                        <SelectTrigger id="donations-status-filter" size="sm" className="w-40">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -114,12 +115,12 @@ export function DonationsTab({
                     </Select>
                 </div>
 
-                <div className="flex items-center gap-2">
-                    <Label htmlFor="donations-date-filter" className="text-white/75">
+                <div className="flex items-center gap-2.5">
+                    <Label htmlFor="donations-date-filter" className="mb-0 text-small text-ink-2">
                         التاريخ:
                     </Label>
                     <Select value={dateFilter} onValueChange={setDateFilter}>
-                        <SelectTrigger id="donations-date-filter" className="w-40">
+                        <SelectTrigger id="donations-date-filter" size="sm" className="w-36">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -131,68 +132,208 @@ export function DonationsTab({
                 </div>
             </div>
 
-            <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-xl font-bold text-white">
-                        التبرعات ({filteredDonations.length})
-                    </h2>
-                    {totalDonationsCount > donations.length && (
-                        <span className="text-xs text-white/55">
-                            عرض أحدث {donations.length} من أصل {totalDonationsCount} تبرع
-                        </span>
-                    )}
-                </div>
-
-                {filteredDonations.length === 0 ? (
-                    <EmptyState
-                        icon={<Package className="w-7 h-7" aria-hidden="true" />}
-                        title="لا توجد تبرعات مطابقة للفلتر"
-                    />
-                ) : (
-                    filteredDonations.map((donation) => (
-                        <DonationCard
-                            key={donation.id}
-                            donation={donation}
-                            isExpanded={expandedDonations.has(donation.id)}
-                            onToggle={toggleExpanded}
-                            onBlockPhone={onBlockPhone}
-                            isBlocking={isBlocking === donation.donorPhone}
-                            assignedVolunteer={
-                                donation.volunteerId
-                                    ? volunteersById.get(donation.volunteerId)
-                                    : undefined
-                            }
-                            todayMidnightMs={todayMidnightMs}
-                            onFeedback={onFeedback}
-                        />
-                    ))
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-h3 text-ink tabular-nums">
+                    التبرعات ({filteredDonations.length})
+                </h2>
+                {totalDonationsCount > donations.length && (
+                    <span className="text-caption text-ink-3 tabular-nums">
+                        عرض أحدث {donations.length} من أصل {totalDonationsCount} تبرع
+                    </span>
                 )}
             </div>
-        </>
+
+            {filteredDonations.length === 0 ? (
+                <EmptyState
+                    icon={<Package className="size-6" aria-hidden="true" />}
+                    title="لا توجد تبرعات مطابقة للفلتر"
+                />
+            ) : (
+                <>
+                    {/* Desktop Table */}
+                    <div className="hidden md:block bg-surface rounded-[14px] border border-line overflow-x-auto">
+                        <table className="w-full text-small text-start border-collapse">
+                            <thead className="sticky top-0 bg-surface-2 border-b border-line text-ink-2">
+                                <tr>
+                                    <th className="py-3 px-4 font-semibold text-start">المتبرع</th>
+                                    <th className="py-3 px-4 font-semibold text-start">المنطقة</th>
+                                    <th className="py-3 px-4 font-semibold text-start">الوجبات</th>
+                                    <th className="py-3 px-4 font-semibold text-start">الموعد</th>
+                                    <th className="py-3 px-4 font-semibold text-start">الحالة</th>
+                                    <th className="py-3 px-4 font-semibold text-end">إدارة</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-line">
+                                {filteredDonations.map((donation) => {
+                                    const isExpanded = expandedDonations.has(donation.id);
+                                    const assignedVolunteer = donation.volunteerId
+                                        ? volunteersById.get(donation.volunteerId)
+                                        : undefined;
+                                    return (
+                                        <Fragment key={donation.id}>
+                                            <tr className="hover:bg-surface-2/40 transition-colors">
+                                                <td className="py-3 px-4">
+                                                    <p className="font-semibold text-ink">
+                                                        {donation.donorName}
+                                                    </p>
+                                                    <p className="text-caption text-ink-2 tabular-nums text-start">
+                                                        <span dir="ltr" className="inline-block">
+                                                            {donation.donorPhone}
+                                                        </span>
+                                                    </p>
+                                                </td>
+                                                <td className="py-3 px-4 text-ink-2">
+                                                    {donation.zone ? ZONE_LABELS[donation.zone] : "غير محدد"}
+                                                </td>
+                                                <td className="py-3 px-4 font-semibold text-ink tabular-nums">
+                                                    {donation.quantity} وجبة
+                                                </td>
+                                                <td className="py-3 px-4 text-ink-2 whitespace-nowrap tabular-nums">
+                                                    {getScheduleLabel(donation.scheduledDate, todayMidnightMs)}
+                                                </td>
+                                                <td className="py-3 px-4">
+                                                    <Badge className={STATUS_COLORS[donation.status]}>
+                                                        {STATUS_LABELS[donation.status]}
+                                                    </Badge>
+                                                </td>
+                                                <td className="py-3 px-4 text-end whitespace-nowrap">
+                                                    <button
+                                                        type="button"
+                                                        aria-expanded={isExpanded}
+                                                        onClick={() => toggleExpanded(donation.id)}
+                                                        className="inline-flex items-center gap-1 text-small font-semibold text-brand hover:text-brand-strong cursor-pointer rounded-[4px] focus-visible:outline-2 focus-visible:outline-brand"
+                                                    >
+                                                        {isExpanded ? "إغلاق" : "إدارة"}
+                                                        <ChevronDown
+                                                            className={`size-4 transition-transform ${
+                                                                isExpanded ? "rotate-180" : ""
+                                                            }`}
+                                                            aria-hidden="true"
+                                                        />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            {isExpanded && (
+                                                <tr className="bg-surface-2/50">
+                                                    <td colSpan={6} className="p-5">
+                                                        <DonationDetailsPanel
+                                                            donation={donation}
+                                                            assignedVolunteer={assignedVolunteer}
+                                                            isBlocking={isBlocking === donation.donorPhone}
+                                                            onBlockPhone={onBlockPhone}
+                                                            onFeedback={onFeedback}
+                                                        />
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </Fragment>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Mobile Cards */}
+                    <div className="md:hidden space-y-3">
+                        {filteredDonations.map((donation) => {
+                            const isExpanded = expandedDonations.has(donation.id);
+                            const assignedVolunteer = donation.volunteerId
+                                ? volunteersById.get(donation.volunteerId)
+                                : undefined;
+                            return (
+                                <div
+                                    key={donation.id}
+                                    className="bg-surface rounded-[14px] border border-line overflow-hidden"
+                                >
+                                    <div className="p-4 space-y-3">
+                                        <div className="flex items-start justify-between gap-2">
+                                            <p className="text-body font-semibold text-ink">
+                                                {donation.donorName}
+                                            </p>
+                                            <Badge className={STATUS_COLORS[donation.status]}>
+                                                {STATUS_LABELS[donation.status]}
+                                            </Badge>
+                                        </div>
+
+                                        <dl className="space-y-1.5 text-small">
+                                            <div className="flex justify-between gap-3">
+                                                <dt className="text-ink-2">الهاتف</dt>
+                                                <dd dir="ltr" className="text-ink tabular-nums text-start">
+                                                    {donation.donorPhone}
+                                                </dd>
+                                            </div>
+                                            <div className="flex justify-between gap-3">
+                                                <dt className="text-ink-2">المنطقة</dt>
+                                                <dd className="text-ink text-end">
+                                                    {donation.zone ? ZONE_LABELS[donation.zone] : "غير محدد"}
+                                                </dd>
+                                            </div>
+                                            <div className="flex justify-between gap-3">
+                                                <dt className="text-ink-2">الكمية</dt>
+                                                <dd className="text-ink font-semibold tabular-nums">
+                                                    {donation.quantity} وجبة
+                                                </dd>
+                                            </div>
+                                            <div className="flex justify-between gap-3">
+                                                <dt className="text-ink-2">الموعد</dt>
+                                                <dd className="text-ink tabular-nums">
+                                                    {getScheduleLabel(donation.scheduledDate, todayMidnightMs)}
+                                                </dd>
+                                            </div>
+                                        </dl>
+
+                                        <button
+                                            type="button"
+                                            aria-expanded={isExpanded}
+                                            onClick={() => toggleExpanded(donation.id)}
+                                            className="w-full pt-3 border-t border-line flex items-center justify-center gap-1.5 text-small font-semibold text-brand hover:text-brand-strong cursor-pointer"
+                                        >
+                                            {isExpanded ? "إغلاق التفاصيل" : "إدارة التبرع"}
+                                            <ChevronDown
+                                                className={`size-4 transition-transform ${
+                                                    isExpanded ? "rotate-180" : ""
+                                                }`}
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+                                    </div>
+
+                                    {isExpanded && (
+                                        <div className="border-t border-line p-4 bg-surface-2/50">
+                                            <DonationDetailsPanel
+                                                donation={donation}
+                                                assignedVolunteer={assignedVolunteer}
+                                                isBlocking={isBlocking === donation.donorPhone}
+                                                onBlockPhone={onBlockPhone}
+                                                onFeedback={onFeedback}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </>
+            )}
+        </div>
     );
 }
 
-interface DonationCardProps {
+interface DonationDetailsPanelProps {
     donation: AdminDonationDTO;
-    isExpanded: boolean;
-    onToggle: (id: string) => void;
-    onBlockPhone: (phone: string) => void;
-    isBlocking: boolean;
     assignedVolunteer: AdminVolunteer | undefined;
-    todayMidnightMs: number;
+    isBlocking: boolean;
+    onBlockPhone: (phone: string) => void;
     onFeedback: (type: "success" | "error", text: string) => void;
 }
 
-const DonationCard = memo(function DonationCard({
+const DonationDetailsPanel = memo(function DonationDetailsPanel({
     donation,
-    isExpanded,
-    onToggle,
-    onBlockPhone,
-    isBlocking,
     assignedVolunteer,
-    todayMidnightMs,
+    isBlocking,
+    onBlockPhone,
     onFeedback,
-}: DonationCardProps) {
+}: DonationDetailsPanelProps) {
     const [isUpdating, setIsUpdating] = useState(false);
     const [statusDraft, setStatusDraft] = useState<DonationStatus | null>(null);
     const [volunteerIdDraft, setVolunteerIdDraft] = useState<string | null>(null);
@@ -230,216 +371,157 @@ const DonationCard = memo(function DonationCard({
     };
 
     return (
-        <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden">
-            <button
-                type="button"
-                aria-expanded={isExpanded}
-                onClick={() => onToggle(donation.id)}
-                className="w-full text-right p-4 cursor-pointer hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-            >
-                <div className="flex flex-col gap-3">
-                    <div className="flex items-start justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Badge className={STATUS_COLORS[donation.status]}>
-                                {STATUS_LABELS[donation.status]}
-                            </Badge>
-                            {donation.status === "COMPLETED" && donation.deliveredByName && (
-                                <Badge variant="teal">
-                                    وصّل بواسطة: {donation.deliveredByName}
-                                </Badge>
-                            )}
-                        </div>
-
-                        <span className="text-xs font-medium text-white/60 bg-white/5 px-2.5 py-1 rounded-lg whitespace-nowrap">
-                            {getScheduleLabel(donation.scheduledDate, todayMidnightMs)}
-                        </span>
-                    </div>
-
-                    <div>
-                        <div className="flex items-center justify-between gap-4">
-                            <h3 className="font-bold text-white text-base md:text-lg leading-tight">
-                                {donation.donorName}
-                            </h3>
-                            <span className="text-xs text-white/55 whitespace-nowrap bg-white/5 px-2 py-1 rounded-lg hidden md:inline-block">
-                                {donation.zone ? ZONE_LABELS[donation.zone] : "غير محدد"}
-                            </span>
-                        </div>
-                        <p
-                            dir="ltr"
-                            className="text-sm text-white/65 font-mono mt-0.5 text-right w-full flex justify-end md:justify-start md:w-auto"
-                        >
-                            {donation.donorPhone}
-                        </p>
-                    </div>
-
-                    <div className="flex items-start justify-between gap-4 pt-1 border-t border-white/5 md:border-none md:pt-0">
-                        <span className="text-white/90 font-bold">{donation.quantity} وجبة</span>
-                        <span className="text-xs text-white/55 whitespace-nowrap bg-white/5 px-2 py-1 rounded-lg md:hidden">
-                            {donation.zone ? ZONE_LABELS[donation.zone] : "غير محدد"}
-                        </span>
-                    </div>
-                </div>
-            </button>
-
-            {isExpanded && (
-                <div className="border-t border-white/10 p-4 md:p-5 bg-black/20 space-y-5 md:space-y-6">
-                    {donation.addressText && (
-                        <div className="p-3 md:p-4 rounded-xl bg-orange-500/10 border border-orange-500/20">
-                            <p className="text-xs font-semibold text-orange-300 mb-1.5">
-                                العنوان التفصيلي
-                            </p>
-                            <p className="text-sm text-white/90 leading-relaxed">
-                                {donation.addressText}
-                            </p>
-                        </div>
-                    )}
-
-                    <div className="grid gap-4 md:gap-5 md:grid-cols-3">
-                        <div className="space-y-2">
-                            <Label htmlFor={`status-${donation.id}`}>حالة التبرع</Label>
-                            <Select
-                                value={status}
-                                onValueChange={(v) => setStatusDraft(v as DonationStatus)}
-                            >
-                                <SelectTrigger id={`status-${donation.id}`} className="w-full">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                                        <SelectItem key={value} value={value}>
-                                            {label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="space-y-2">
-                            <span className="block text-sm font-medium text-white/85 leading-normal">
-                                تعيين متطوع
-                            </span>
-                            {donation.status === "COMPLETED" ? (
-                                <div className="bg-green-500/10 border border-green-500/20 rounded-xl px-3 flex items-center gap-2 h-11 text-green-300 text-sm">
-                                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                                    {donation.deliveredByName
-                                        ? `وصّل بواسطة: ${donation.deliveredByName}`
-                                        : "تم التوصيل"}
-                                </div>
-                            ) : donation.status === "CANCELLED" ? (
-                                <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-3 flex items-center gap-2 h-11 text-red-300 text-sm">
-                                    <X className="w-4 h-4 shrink-0" aria-hidden="true" />
-                                    الطلب ملغي
-                                </div>
-                            ) : donation.deliveryMethod === "SELF_DELIVERY" &&
-                              donation.status !== "OUT_FOR_DELIVERY" ? (
-                                <div className="bg-white/5 border border-white/10 rounded-xl px-3 flex items-center gap-2 h-11 text-white/60 text-sm">
-                                    <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                                    توصيل شخصي
-                                </div>
-                            ) : donation.volunteerId ? (
-                                <div className="space-y-2">
-                                    <div className="bg-teal-500/10 border border-teal-500/20 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                                        <div className="flex flex-col">
-                                            <span className="font-bold text-teal-300 text-sm">
-                                                {assignedVolunteer?.name || "متطوع غير معرف"}
-                                            </span>
-                                            {assignedVolunteer?.phone && (
-                                                <a
-                                                    href={`tel:${assignedVolunteer.phone}`}
-                                                    className="text-xs text-teal-300/80 hover:text-teal-200 font-mono"
-                                                    dir="ltr"
-                                                >
-                                                    {assignedVolunteer.phone}
-                                                </a>
-                                            )}
-                                        </div>
-                                        <Badge variant="teal" size="sm">
-                                            <Lock className="w-3 h-3" aria-hidden="true" />
-                                            تم الاستلام
-                                        </Badge>
-                                    </div>
-                                    <Button
-                                        type="button"
-                                        onClick={() =>
-                                            saveUpdate("PENDING", null, "تم إلغاء تعيين المتطوع")
-                                        }
-                                        variant="destructive"
-                                        size="sm"
-                                        disabled={isUpdating}
-                                        className="w-full"
-                                    >
-                                        {isUpdating ? (
-                                            <Loader2 className="animate-spin w-4 h-4" aria-hidden="true" />
-                                        ) : (
-                                            <X className="w-4 h-4" aria-hidden="true" />
-                                        )}
-                                        {isUpdating ? "جاري الإلغاء..." : "إلغاء تعيين المتطوع"}
-                                    </Button>
-                                </div>
-                            ) : (
-                                <div className="bg-white/5 border border-white/10 rounded-xl px-3 flex items-center gap-2 h-11 text-white/60 text-sm">
-                                    <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
-                                    في انتظار متطوع
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor={`notes-${donation.id}`}>ملاحظات الإدارة</Label>
-                            <Input
-                                id={`notes-${donation.id}`}
-                                value={adminNotes}
-                                maxLength={MAX_LENGTHS.adminNotes}
-                                onChange={(e) => setAdminNotesDraft(e.target.value)}
-                                placeholder="أضف ملاحظات داخلية..."
-                            />
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col gap-4 pt-3 border-t border-white/5">
-                        <Button
-                            size="lg"
-                            onClick={() =>
-                                saveUpdate(
-                                    status,
-                                    volunteerId === "none" ? null : volunteerId,
-                                    "تم حفظ تغييرات التبرع"
-                                )
-                            }
-                            disabled={isUpdating}
-                            className="w-full text-base"
-                        >
-                            {isUpdating ? (
-                                <>
-                                    <Loader2 className="animate-spin h-5 w-5" aria-hidden="true" />
-                                    جاري الحفظ...
-                                </>
-                            ) : (
-                                "حفظ التغييرات"
-                            )}
-                        </Button>
-
-                        <div className="flex items-center justify-between gap-2">
-                            <Button
-                                size="sm"
-                                variant="destructive"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onBlockPhone(donation.donorPhone);
-                                }}
-                                disabled={isBlocking}
-                            >
-                                {isBlocking ? "جاري..." : "حظر المتبرع"}
-                            </Button>
-
-                            <span className="text-[11px] text-white/55 font-mono" dir="ltr">
-                                {formatCairoDate(donation.createdAt)} •{" "}
-                                {formatCairoTime(donation.createdAt)}
-                            </span>
-                        </div>
-                    </div>
+        <div className="space-y-4">
+            {donation.addressText && (
+                <div className="p-3.5 rounded-[10px] bg-surface border border-line">
+                    <p className="text-caption text-ink-3 mb-1">العنوان التفصيلي</p>
+                    <p className="text-small text-ink">{donation.addressText}</p>
                 </div>
             )}
+
+            <div className="grid gap-4 md:grid-cols-3">
+                <div>
+                    <Label htmlFor={`status-${donation.id}`} className="text-small">
+                        حالة التبرع
+                    </Label>
+                    <Select
+                        value={status}
+                        onValueChange={(v) => setStatusDraft(v as DonationStatus)}
+                    >
+                        <SelectTrigger id={`status-${donation.id}`} className="w-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                                <SelectItem key={value} value={value}>
+                                    {label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                <div>
+                    <p className="mb-2 text-small font-semibold text-ink">تعيين متطوع</p>
+                    {donation.status === "COMPLETED" ? (
+                        <div className="bg-success/10 border border-success/25 rounded-[10px] px-3 flex items-center gap-2 h-12 text-success text-small">
+                            <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                            <span>
+                                {donation.deliveredByName
+                                    ? `وصّل بواسطة: ${donation.deliveredByName}`
+                                    : "تم التوصيل"}
+                            </span>
+                        </div>
+                    ) : donation.status === "CANCELLED" ? (
+                        <div className="bg-danger/10 border border-danger/25 rounded-[10px] px-3 flex items-center gap-2 h-12 text-danger text-small">
+                            <X className="size-4 shrink-0" aria-hidden="true" />
+                            <span>الطلب ملغي</span>
+                        </div>
+                    ) : donation.deliveryMethod === "SELF_DELIVERY" &&
+                      donation.status !== "OUT_FOR_DELIVERY" ? (
+                        <div className="bg-surface border border-line rounded-[10px] px-3 flex items-center gap-2 h-12 text-ink-2 text-small">
+                            <Check className="size-4 shrink-0" aria-hidden="true" />
+                            <span>توصيل شخصي</span>
+                        </div>
+                    ) : donation.volunteerId ? (
+                        <div className="space-y-2">
+                            <div className="bg-surface border border-line rounded-[10px] px-3 py-2 flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                    <p className="font-semibold text-ink text-small truncate">
+                                        {assignedVolunteer?.name || "متطوع غير معرف"}
+                                    </p>
+                                    {assignedVolunteer?.phone && (
+                                        <a
+                                            href={`tel:${assignedVolunteer.phone}`}
+                                            className="text-caption text-ink-2 hover:text-brand tabular-nums inline-block text-start"
+                                            dir="ltr"
+                                        >
+                                            {assignedVolunteer.phone}
+                                        </a>
+                                    )}
+                                </div>
+                                <Badge variant="default" size="sm">
+                                    <Lock className="size-3" aria-hidden="true" />
+                                    مُسند
+                                </Badge>
+                            </div>
+                            <Button
+                                type="button"
+                                onClick={() =>
+                                    saveUpdate("PENDING", null, "تم إلغاء تعيين المتطوع")
+                                }
+                                variant="destructive"
+                                size="sm"
+                                disabled={isUpdating}
+                                className="w-full"
+                            >
+                                {isUpdating ? (
+                                    <Loader2 className="animate-spin size-4" aria-hidden="true" />
+                                ) : (
+                                    <X className="size-4" aria-hidden="true" />
+                                )}
+                                {isUpdating ? "جاري الإلغاء..." : "إلغاء تعيين المتطوع"}
+                            </Button>
+                        </div>
+                    ) : (
+                        <div className="bg-surface border border-line rounded-[10px] px-3 flex items-center gap-2 h-12 text-ink-2 text-small">
+                            <Clock className="size-4 shrink-0" aria-hidden="true" />
+                            <span>في انتظار متطوع</span>
+                        </div>
+                    )}
+                </div>
+
+                <div>
+                    <Label htmlFor={`notes-${donation.id}`} className="text-small">
+                        ملاحظات الإدارة
+                    </Label>
+                    <Input
+                        id={`notes-${donation.id}`}
+                        value={adminNotes}
+                        maxLength={MAX_LENGTHS.adminNotes}
+                        onChange={(e) => setAdminNotesDraft(e.target.value)}
+                        placeholder="أضف ملاحظات داخلية..."
+                    />
+                </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-line">
+                <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                        size="default"
+                        onClick={() =>
+                            saveUpdate(
+                                status,
+                                volunteerId === "none" ? null : volunteerId,
+                                "تم حفظ تغييرات التبرع"
+                            )
+                        }
+                        disabled={isUpdating}
+                    >
+                        {isUpdating ? (
+                            <>
+                                <Loader2 className="animate-spin size-4" aria-hidden="true" />
+                                جاري الحفظ...
+                            </>
+                        ) : (
+                            "حفظ التغييرات"
+                        )}
+                    </Button>
+                    <button
+                        type="button"
+                        onClick={() => onBlockPhone(donation.donorPhone)}
+                        disabled={isBlocking}
+                        className="text-small font-semibold text-danger hover:underline cursor-pointer disabled:opacity-45"
+                    >
+                        {isBlocking ? "جاري الحظر..." : "حظر المتبرع"}
+                    </button>
+                </div>
+
+                <span className="text-caption text-ink-2 tabular-nums" dir="ltr">
+                    {toWesternDigits(formatCairoDate(donation.createdAt))} ·{" "}
+                    {toWesternDigits(formatCairoTime(donation.createdAt))}
+                </span>
+            </div>
         </div>
     );
 });
