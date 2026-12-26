@@ -17,9 +17,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { CampaignStatus } from "@/lib/campaign";
 import { ZONE_GROUPS, ZONE_LABELS } from "@/lib/constants";
-import { SITE } from "@/lib/site-config";
 import { isValidEgyptianPhone, MAX_LENGTHS } from "@/lib/validation-helpers";
 import { submitDonation, type DonationFormState } from "./actions";
 
@@ -28,7 +26,6 @@ const initialState: DonationFormState = { success: false };
 interface DonateFormProps {
     initialName?: string;
     initialPhone?: string;
-    campaignStatus?: CampaignStatus;
     isClosed?: boolean;
     isAfterIftar?: boolean;
 }
@@ -36,7 +33,6 @@ interface DonateFormProps {
 export function DonateForm({
     initialName = "",
     initialPhone = "",
-    campaignStatus = "open",
     isClosed = false,
     isAfterIftar = false,
 }: DonateFormProps) {
@@ -50,7 +46,6 @@ export function DonateForm({
     const nameInputRef = useRef<HTMLInputElement>(null);
 
     const description = "وجبة كاملة";
-    const isCampaignClosed = campaignStatus !== "open";
 
     const clearClientError = (field: string) => {
         setClientErrors((prev) => {
@@ -84,46 +79,12 @@ export function DonateForm({
     };
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-        if (isCampaignClosed || !validate()) {
+        if (!validate()) {
             event.preventDefault();
         }
     };
 
     const renderStatusBanner = () => {
-        if (campaignStatus === "before") {
-            return (
-                <StatusAlert variant="info" className="mb-6">
-                    <p className="font-semibold">
-                        التبرع بيفتح مع {SITE.campaignLabel}. سيب رقمك وهنكلمك.
-                    </p>
-                    <a
-                        href={SITE.whatsapp}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1 inline-block font-semibold underline underline-offset-4 hover:opacity-80"
-                    >
-                        كلمنا على واتساب
-                    </a>
-                </StatusAlert>
-            );
-        }
-
-        if (campaignStatus === "after") {
-            return (
-                <StatusAlert variant="warning" className="mb-6">
-                    <p className="font-semibold">حملة رمضان خلصت. شكراً لكل اللي شارك.</p>
-                    <a
-                        href={SITE.whatsapp}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1 inline-block font-semibold underline underline-offset-4 hover:opacity-80"
-                    >
-                        كلمنا على واتساب
-                    </a>
-                </StatusAlert>
-            );
-        }
-
         if (isClosed) {
             return (
                 <StatusAlert variant="warning" className="mb-6">
@@ -428,7 +389,7 @@ export function DonateForm({
                     <Button
                         type="submit"
                         size="xl"
-                        disabled={isPending || isCampaignClosed}
+                        disabled={isPending}
                         className="w-full"
                     >
                         {isPending ? (
