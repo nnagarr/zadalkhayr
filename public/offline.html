@@ -4,60 +4,104 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#FAF8F5">
     <title>لا يوجد اتصال | زاد الخير</title>
     <style>
+        :root {
+            color-scheme: light;
+        }
+        * {
+            box-sizing: border-box;
+        }
         body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: #0f172a;
-            color: white;
+            font-family: "Cairo", system-ui, -apple-system, sans-serif;
+            background-color: #FAF8F5;
+            color: #1C1917;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
             padding: 20px;
             text-align: center;
         }
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #E6E0D6;
+            border-radius: 14px;
+            padding: 32px 24px;
+            max-width: 420px;
+            width: 100%;
+        }
+        .logo-box {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background-color: #1C1917;
+            padding: 8px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
         .icon {
-            width: 120px;
-            height: 120px;
-            margin-bottom: 24px;
-            opacity: 0.8;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
         h1 {
             font-size: 24px;
-            margin-bottom: 12px;
-            color: #fff;
+            line-height: 1.4;
+            font-weight: 700;
+            margin: 0 0 12px;
+            color: #1C1917;
         }
         p {
-            color: #94a3b8;
-            line-height: 1.5;
-            max-width: 400px;
-            margin-bottom: 32px;
+            font-size: 16px;
+            line-height: 1.75;
+            color: #57534E;
+            margin: 0 0 28px;
         }
         .btn {
-            display: inline-block;
-            background-color: #166534; /* Green-700 */
-            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            width: 100%;
+            background-color: #B45309;
+            color: #FFFFFF;
             border: none;
             padding: 12px 24px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 16px;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
-            transition: background-color 0.2s;
+            transition: background-color 0.15s;
         }
         .btn:hover {
-            background-color: #14532d; /* Green-900 */
+            background-color: #92400E;
+        }
+        .btn:focus-visible {
+            outline: 2px solid #B45309;
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .btn {
+                transition: none;
+            }
         }
     </style>
 </head>
 <body>
-    <img src="/logo/logo.png" alt="شعار زاد الخير" width="120" height="120" class="icon">
-    <h1>لا يوجد اتصال بالإنترنت</h1>
-    <p>يبدو أنك غير متصل بالإنترنت حالياً. يرجى التحقق من اتصالك والمحاولة مرة أخرى.</p>
-    <a href="" class="btn">إعادة المحاولة</a>
+    <main class="card">
+        <div class="logo-box">
+            <img src="/logo/logo.png" alt="شعار زاد الخير" width="48" height="48" class="icon">
+        </div>
+        <h1>لا يوجد اتصال بالإنترنت</h1>
+        <p>يبدو أنك غير متصل بالإنترنت حالياً. يرجى التحقق من اتصالك والمحاولة مرة أخرى.</p>
+        <a href="" class="btn">إعادة المحاولة</a>
+    </main>
 </body>
 </html>

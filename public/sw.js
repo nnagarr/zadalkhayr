@@ -1,5 +1,5 @@
 // Service Worker for زاد الخير PWA
-const CACHE_NAME = "zadalkhayr-v6";
+const CACHE_NAME = "zadalkhayr-v7";
 
 const STATIC_ASSETS = [
     "/logo/logo.png",

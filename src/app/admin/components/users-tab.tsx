@@ -159,9 +159,7 @@ export function UsersTab({ users, onFeedback }: UsersTabProps) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-line">
-                                {visibleUsers.map((user) => {
-                                    const roleKey = user.role as UserRole;
-                                    return (
+                                {visibleUsers.map((user) => (
                                         <tr key={user.id} className="hover:bg-surface-2/40 transition-colors">
                                             <td className="py-3 px-4">
                                                 <div className="flex flex-wrap items-center gap-2">
@@ -237,8 +235,7 @@ export function UsersTab({ users, onFeedback }: UsersTabProps) {
                                                 </button>
                                             </td>
                                         </tr>
-                                    );
-                                })}
+                                ))}
                             </tbody>
                         </table>
                     </div>
