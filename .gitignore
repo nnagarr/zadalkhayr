@@ -44,3 +44,7 @@ next-env.d.ts
 /data/
 
 /app/generated/prisma
+
+# local docs and agent rules (never commit)
+/docs/
+/AGENTS.md
