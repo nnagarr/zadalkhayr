@@ -9,28 +9,27 @@ const footerLinks = [
     { href: "/volunteer", label: "تطوع" },
     { href: "/#about", label: "عن المبادرة" },
     { href: "/#faq", label: "الأسئلة الشائعة" },
+    { href: "/contact", label: "تواصل معنا" },
 ];
 
 export function Footer() {
     return (
-        <footer className="bg-surface-2 border-t border-line pt-14 pb-8">
+        <footer className="bg-footer border-t border-line pt-11 pb-7">
             <div className="container-page">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] gap-8 lg:gap-12">
                     <div>
                         <Link
                             href="/"
-                            className="inline-flex items-center gap-2.5 rounded-[8px] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+                            className="inline-flex items-center gap-2 rounded-[8px] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
                         >
-                            <div className="size-9 rounded-[8px] bg-ink p-1 shrink-0">
-                                <Image
-                                    src="/logo/logo.png"
-                                    alt={SITE.name}
-                                    width={36}
-                                    height={36}
-                                    className="size-full object-contain"
-                                />
-                            </div>
-                            <span className="text-[18px] leading-[24px] font-bold text-ink">
+                            <Image
+                                src="/logo/logo.png"
+                                alt={SITE.name}
+                                width={32}
+                                height={32}
+                                className="size-8 object-contain shrink-0"
+                            />
+                            <span className="text-[18px] leading-none font-bold text-ink">
                                 {SITE.name}
                             </span>
                         </Link>
@@ -71,32 +70,6 @@ export function Footer() {
                     </div>
 
                     <div>
-                        <h2 className="text-body font-semibold text-ink mb-4">تواصل</h2>
-                        <ul className="space-y-2.5 text-small text-ink-2">
-                            <li>
-                                <a
-                                    href={`mailto:${SITE.email}`}
-                                    dir="ltr"
-                                    className="inline-block text-start hover:text-ink transition-colors rounded-[4px] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
-                                >
-                                    {SITE.email}
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href={SITE.whatsapp}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="hover:text-ink transition-colors rounded-[4px] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
-                                >
-                                    واتساب
-                                </a>
-                            </li>
-                            <li>{SITE.hours}</li>
-                        </ul>
-                    </div>
-
-                    <div>
                         <h2 className="text-body font-semibold text-ink mb-4">قانوني</h2>
                         <ul className="space-y-2.5">
                             <li>
@@ -119,10 +92,22 @@ export function Footer() {
                     </div>
                 </div>
 
-                <div className="mt-12 pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <p className="text-small text-ink-2">
-                        © 2027 {SITE.name} · مدينة السادات
-                    </p>
+                <div className="mt-9 pt-5 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1">
+                        <p className="text-small text-ink-2">
+                            © 2027 {SITE.name} · مدينة السادات
+                        </p>
+                        <p className="text-caption text-ink-3">
+                            تم التطوير بواسطة شخص لا يود الإفصاح عن نفسه — للتواصل:{" "}
+                            <a
+                                href={`mailto:${SITE.ownerEmail}`}
+                                dir="ltr"
+                                className="inline-block text-ink-2 hover:text-brand transition-colors underline-offset-4 hover:underline rounded-[4px] focus-visible:outline-2 focus-visible:outline-brand"
+                            >
+                                {SITE.ownerEmail}
+                            </a>
+                        </p>
+                    </div>
                     <PWARegister />
                 </div>
             </div>

@@ -28,7 +28,7 @@ const amiri = Amiri({
 });
 
 export const viewport: Viewport = {
-    themeColor: "#FAF8F5",
+    themeColor: "#00072F",
     width: "device-width",
     initialScale: 1,
 };
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     manifest: "/manifest.json",
     appleWebApp: {
         capable: true,
-        statusBarStyle: "default",
+        statusBarStyle: "black-translucent",
         title: SITE_NAME,
     },
     formatDetection: {
@@ -86,13 +86,13 @@ export default async function RootLayout({
     const isAdmin = dbUser?.role === "ADMIN";
 
     return (
-        <html lang="ar" dir="rtl">
+        <html lang="ar" dir="rtl" data-scroll-behavior="smooth">
             <body
                 className={`${cairo.variable} ${amiri.variable} font-sans antialiased min-h-screen flex flex-col bg-canvas text-ink`}
             >
                 <a
                     href="#main-content"
-                    className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-50 focus:rounded-[10px] focus:bg-brand focus:px-4 focus:py-2.5 focus:text-small focus:font-semibold focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-ink"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-50 focus:rounded-[10px] focus:bg-brand focus:px-4 focus:py-2.5 focus:text-small focus:font-semibold focus:text-brand-ink focus:outline-2 focus:outline-offset-2 focus:outline-ink"
                 >
                     تخطي إلى المحتوى الرئيسي
                 </a>

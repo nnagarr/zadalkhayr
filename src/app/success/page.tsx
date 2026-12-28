@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { Check, MessageCircle, Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { PageHeader, PageShell } from "@/components/page-shell";
 import { StatusAlert } from "@/components/form-feedback";
 import { Button } from "@/components/ui/button";
 import { buildNoIndexMetadata } from "@/lib/seo";
-import { SITE } from "@/lib/site-config";
 
 export const metadata = buildNoIndexMetadata({
     title: "تم استلام تبرعك",
@@ -21,16 +20,6 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
 
     const rawRef = params.ref?.trim().toUpperCase() ?? "";
     const reference = /^[A-Z0-9]{1,12}$/.test(rawRef) ? rawRef : "";
-
-    const parsedQty = Number.parseInt(params.qty ?? "", 10);
-    const quantity = Number.isInteger(parsedQty) && parsedQty >= 1 && parsedQty <= 100
-        ? parsedQty
-        : null;
-
-    const whatsappParts = ["السلام عليكم، سجلت تبرع في زاد الخير"];
-    if (reference) whatsappParts.push(`رقم التبرع: ${reference}`);
-    if (quantity) whatsappParts.push(`عدد الوجبات: ${quantity}`);
-    const whatsappHref = `${SITE.whatsapp}?text=${encodeURIComponent(whatsappParts.join(" - "))}`;
 
     const nextSteps = [
         {
@@ -49,13 +38,13 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
 
     return (
         <PageShell width="narrow">
-            <div className="bg-surface rounded-[14px] border border-line p-6 md:p-8 space-y-6">
+            <div className="bg-surface rounded-[12px] border border-line p-5 md:p-6 space-y-5">
                 <PageHeader
                     compact
                     className="mb-0"
                     icon={
-                        <div className="size-16 rounded-full bg-success/10 text-success flex items-center justify-center">
-                            <Check className="size-8 stroke-[2.5]" aria-hidden="true" />
+                        <div className="size-12 rounded-full bg-success/10 text-success flex items-center justify-center">
+                            <Check className="size-6 stroke-[2.5]" aria-hidden="true" />
                         </div>
                     }
                     title="تم استلام تبرعك بنجاح"
@@ -121,16 +110,6 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
                         </Link>
                     </Button>
                     <Button asChild variant="secondary" size="lg" className="w-full">
-                        <a
-                            href={whatsappHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <MessageCircle className="size-5" aria-hidden="true" />
-                            ابعت التفاصيل على واتساب
-                        </a>
-                    </Button>
-                    <Button asChild variant="link" className="w-full">
                         <Link href="/">العودة للرئيسية</Link>
                     </Button>
                 </div>

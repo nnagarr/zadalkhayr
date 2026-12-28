@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
-import { BackLink, PageHeader, PageShell } from "@/components/page-shell";
+import { PageHeader, PageShell } from "@/components/page-shell";
 import { buildBreadcrumbJsonLd, buildPublicMetadata } from "@/lib/seo";
 
 export const metadata = buildPublicMetadata({
@@ -68,38 +68,38 @@ export default function TermsPage() {
     return (
         <PageShell width="medium">
             <JsonLd data={breadcrumbJsonLd} />
-            <BackLink />
 
             <PageHeader
+                compact
                 eyebrow="القانونية"
                 title="الشروط والأحكام"
                 subtitle="سياسة الاستخدام والمشاركة في مبادرة زاد الخير"
             />
 
-            <article className="bg-surface rounded-[14px] border border-line p-6 md:p-8 divide-y divide-line">
+            <article className="bg-surface rounded-[12px] border border-line p-5 md:p-6 divide-y divide-line">
                 {termsSections.map((section) => (
                     <section
                         key={section.id}
                         id={section.id}
-                        className="py-6 first:pt-0 last:pb-0 scroll-mt-24"
+                        className="py-5 first:pt-0 last:pb-0 scroll-mt-20"
                     >
-                        <h2 className="text-h3 font-semibold text-ink mb-3">
+                        <h2 className="text-body font-semibold text-ink mb-2">
                             {section.title}
                         </h2>
 
                         {"content" in section ? (
-                            <div className="space-y-3">
+                            <div className="space-y-2">
                                 {section.content.map((paragraph) => (
                                     <p
                                         key={paragraph}
-                                        className="text-body text-ink-2 max-w-[68ch]"
+                                        className="text-small leading-[1.8] text-ink-2 max-w-[68ch]"
                                     >
                                         {paragraph}
                                     </p>
                                 ))}
                             </div>
                         ) : (
-                            <ul className="list-disc list-inside space-y-2 text-body text-ink-2">
+                            <ul className="list-disc list-inside space-y-1.5 text-small leading-[1.8] text-ink-2">
                                 {section.items.map((item) => (
                                     <li key={item}>{item}</li>
                                 ))}
@@ -109,11 +109,11 @@ export default function TermsPage() {
                 ))}
             </article>
 
-            <div className="mt-8 text-center space-y-2">
-                <p className="text-small text-ink-2">
+            <div className="mt-6 text-center space-y-1">
+                <p className="text-caption text-ink-2">
                     باستخدامك للمنصة، فإنك توافق على هذه الشروط والأحكام
                 </p>
-                <p className="text-small text-ink-2">
+                <p className="text-caption text-ink-2">
                     لديك استفسار؟{" "}
                     <Link
                         href="/contact"

@@ -103,15 +103,15 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
     const volunteerErrors = getFieldErrors(volunteerState.error);
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             {/* Header Card */}
-            <div className="bg-surface rounded-[14px] border border-line p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
-                <div className="size-20 rounded-full bg-brand-soft text-brand-strong flex items-center justify-center text-h1 font-bold shrink-0">
+            <div className="bg-surface rounded-[12px] border border-line p-5 flex flex-col md:flex-row items-center gap-4">
+                <div className="size-14 rounded-full bg-brand-soft text-brand-strong flex items-center justify-center text-h2 font-bold shrink-0">
                     {user.name.charAt(0)}
                 </div>
-                <div className="text-center md:text-start space-y-1.5 flex-1">
-                    <h1 className="text-h1 text-ink">{user.name}</h1>
-                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-small text-ink-2">
+                <div className="text-center md:text-start space-y-1 flex-1">
+                    <h1 className="text-h2 text-ink">{user.name}</h1>
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 text-caption text-ink-2">
                         <span dir="ltr" className="tabular-nums text-start">
                             {user.phone}
                         </span>
@@ -119,15 +119,15 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                         <span>عضو منذ {toWesternDigits(formatCairoDate(user.createdAt, "long"))}</span>
                     </div>
                 </div>
-                <div className="bg-surface-2 rounded-[10px] border border-line px-6 py-4 text-center min-w-[140px]">
-                    <p className="text-h1 font-bold text-brand tabular-nums">{donationsCount}</p>
-                    <p className="text-small text-ink-2">تبرع مساهم</p>
+                <div className="bg-surface-2 rounded-[10px] border border-line px-4 py-2.5 text-center min-w-[110px]">
+                    <p className="text-h2 font-bold text-brand tabular-nums">{donationsCount}</p>
+                    <p className="text-caption text-ink-2">تبرع مساهم</p>
                 </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-5">
                 {/* Edit Profile Form */}
-                <div className="bg-surface rounded-[14px] border border-line p-6">
+                <div className="bg-surface rounded-[12px] border border-line p-5">
                     <h2 className="text-h3 text-ink mb-5 flex items-center gap-2">
                         <User className="size-5 text-brand" aria-hidden="true" />
                         بياناتك
@@ -172,7 +172,7 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                 </div>
 
                 {/* Change Password Form */}
-                <div className="bg-surface rounded-[14px] border border-line p-6">
+                <div className="bg-surface rounded-[12px] border border-line p-5">
                     <h2 className="text-h3 text-ink mb-5 flex items-center gap-2">
                         <Lock className="size-5 text-brand" aria-hidden="true" />
                         كلمة المرور
@@ -230,7 +230,7 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                 </div>
 
                 {/* Address and Vehicle Information Form */}
-                <div className="bg-surface rounded-[14px] border border-line p-6 md:col-span-2">
+                <div className="bg-surface rounded-[12px] border border-line p-5 md:col-span-2">
                     <h2 className="text-h3 text-ink mb-5 flex items-center gap-2">
                         <IdCard className="size-5 text-brand" aria-hidden="true" />
                         بيانات العنوان والمركبة (للمتطوعين)

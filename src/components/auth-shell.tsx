@@ -59,26 +59,26 @@ interface AuthShellProps {
 
 export function AuthShell({ title, subtitle, children }: AuthShellProps) {
     return (
-        <div className="bg-canvas py-12 md:py-20 px-5">
-            <div className="mx-auto w-full max-w-[420px] rounded-[14px] border border-line bg-surface p-6 sm:p-8">
-                <div className="text-center mb-8">
+        <div className="bg-canvas py-8 md:py-12 px-5">
+            <div className="mx-auto w-full max-w-[380px] rounded-[12px] border border-line bg-surface p-5 sm:p-6">
+                <div className="text-center mb-6">
                     <Link
                         href="/"
-                        className="inline-flex size-10 rounded-[10px] bg-ink p-1.5 mb-5 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+                        className="inline-flex size-9 mb-4 rounded-[8px] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
                         aria-label={SITE.name}
                     >
                         <Image
                             src="/logo/logo.png"
                             alt={SITE.name}
-                            width={40}
-                            height={40}
+                            width={36}
+                            height={36}
                             className="size-full object-contain"
                         />
                     </Link>
-                    <h1 className="text-[28px] leading-[38px] font-bold text-ink mb-2">
+                    <h1 className="text-h2 font-bold text-ink mb-1.5">
                         {title}
                     </h1>
-                    <p className="text-body text-ink-2">{subtitle}</p>
+                    <p className="text-small text-ink-2">{subtitle}</p>
                 </div>
                 {children}
             </div>

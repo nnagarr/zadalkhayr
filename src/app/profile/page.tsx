@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { AccountBlockedCard } from "@/components/account-blocked-card";
-import { BackLink, PageShell } from "@/components/page-shell";
+import { PageShell } from "@/components/page-shell";
 import { db } from "@/lib/db";
 import { buildNoIndexMetadata } from "@/lib/seo";
 import { getCurrentUser, getSession, isPhoneBlockedCached } from "@/lib/session";
@@ -51,9 +51,7 @@ export default async function ProfilePage() {
     ]);
 
     return (
-        <PageShell width="wide" glow="amber" containerClassName="pb-12">
-            <BackLink />
-
+        <PageShell width="wide" glow="amber">
             <ProfileClient
                 user={user}
                 donations={donations}

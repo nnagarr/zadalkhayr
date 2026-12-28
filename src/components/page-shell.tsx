@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 type PageWidth = "narrow" | "medium" | "wide" | "full";
@@ -40,7 +39,7 @@ export function PageShell({
         <div className={cn("bg-canvas", className)}>
             <div
                 className={cn(
-                    "container-page py-14 md:py-20",
+                    "container-page py-8 md:py-12",
                     WIDTH_CLASSES[width],
                     containerClassName
                 )}
@@ -94,18 +93,18 @@ export function PageHeader({
     compact = false,
 }: PageHeaderProps) {
     return (
-        <div className={cn("text-center", compact ? "mb-8" : "mb-10 md:mb-12", className)}>
+        <div className={cn("text-center", compact ? "mb-5 md:mb-6" : "mb-6 md:mb-8", className)}>
             {eyebrow && (
-                <Badge variant="amber" className="mb-4">
+                <p className="text-small font-semibold text-brand mb-2">
                     {eyebrow}
-                </Badge>
+                </p>
             )}
-            {icon && <div className="mb-5 flex justify-center">{icon}</div>}
-            <h1 className="text-h1 font-bold text-ink mb-3">
+            {icon && <div className="mb-4 flex justify-center">{icon}</div>}
+            <h1 className="text-h2 md:text-h1 font-bold text-ink mb-2">
                 {title}
             </h1>
             {subtitle && (
-                <p className="text-body-lg text-ink-2 max-w-[68ch] mx-auto">
+                <p className="text-body text-ink-2 max-w-[60ch] mx-auto">
                     {subtitle}
                 </p>
             )}

@@ -43,97 +43,32 @@ export const GENDER_LABELS: Record<Gender, string> = {
 };
 
 export const ZONE_LABELS: Record<Zone, string> = {
-    // المناطق السكنية (1-36)
+    // المناطق السكنية (1-10)
     RESIDENTIAL_1: "المنطقة السكنية الأولى",
     RESIDENTIAL_2: "المنطقة السكنية الثانية",
     RESIDENTIAL_3: "المنطقة السكنية الثالثة",
     RESIDENTIAL_4: "المنطقة السكنية الرابعة",
-    RESIDENTIAL_5: "المنطقة السكنية الخامسة",
-    RESIDENTIAL_6: "المنطقة السكنية السادسة",
     RESIDENTIAL_7: "المنطقة السكنية السابعة",
     RESIDENTIAL_8: "المنطقة السكنية الثامنة",
     RESIDENTIAL_9: "المنطقة السكنية التاسعة",
     RESIDENTIAL_10: "المنطقة السكنية العاشرة",
-    RESIDENTIAL_11: "المنطقة السكنية الحادية عشرة",
-    RESIDENTIAL_12: "المنطقة السكنية الثانية عشرة",
-    RESIDENTIAL_13: "المنطقة السكنية الثالثة عشرة",
-    RESIDENTIAL_14: "المنطقة السكنية الرابعة عشرة",
-    RESIDENTIAL_15: "المنطقة السكنية الخامسة عشرة",
-    RESIDENTIAL_16: "المنطقة السكنية السادسة عشرة",
-    RESIDENTIAL_17: "المنطقة السكنية السابعة عشرة",
-    RESIDENTIAL_18: "المنطقة السكنية الثامنة عشرة",
-    RESIDENTIAL_19: "المنطقة السكنية التاسعة عشرة",
-    RESIDENTIAL_20: "المنطقة السكنية العشرون",
-    RESIDENTIAL_21: "المنطقة السكنية الحادية والعشرون",
-    RESIDENTIAL_22: "المنطقة السكنية الثانية والعشرون",
-    RESIDENTIAL_23: "المنطقة السكنية الثالثة والعشرون",
-    RESIDENTIAL_24: "المنطقة السكنية الرابعة والعشرون",
-    RESIDENTIAL_25: "المنطقة السكنية الخامسة والعشرون",
-    RESIDENTIAL_26: "المنطقة السكنية السادسة والعشرون",
-    RESIDENTIAL_27: "المنطقة السكنية السابعة والعشرون",
-    RESIDENTIAL_28: "المنطقة السكنية الثامنة والعشرون",
-    RESIDENTIAL_29: "المنطقة السكنية التاسعة والعشرون",
-    RESIDENTIAL_30: "المنطقة السكنية الثلاثون",
-    RESIDENTIAL_31: "المنطقة السكنية الحادية والثلاثون",
-    RESIDENTIAL_32: "المنطقة السكنية الثانية والثلاثون",
-    RESIDENTIAL_33: "المنطقة السكنية الثالثة والثلاثون",
-    RESIDENTIAL_34: "المنطقة السكنية الرابعة والثلاثون",
-    RESIDENTIAL_35: "المنطقة السكنية الخامسة والثلاثون",
-    RESIDENTIAL_36: "المنطقة السكنية السادسة والثلاثون",
-
-    // مناطق ابن بيتك
-    IBN_BAYTIK_1: "المنطقة الأولى: ابن بيتك",
-    IBN_BAYTIK_2: "المنطقة الثانية: ابن بيتك",
-    IBN_BAYTIK_3: "المنطقة الثالثة: ابن بيتك",
-
-    // المجمعات والمناطق الخاصة
-    DAR_MISR: "مجمع دار مصر السكني",
-    PARAMETER: "منطقة الباراميتر",
-    ALFI_FADDAN: "منطقة الألفين فدان",
-    QURTUBA: "مساكن قرطبة",
-    AWQAF: "مساكن الأوقاف",
-
-    // الأحياء
-    HAY_ZAYTOUN: "حي الزيتون",
-    HAY_NAKHIL: "حي النخيل",
-    HAY_FERDOUS: "حي الفردوس",
-    HAY_RAWDA: "حي الروضة",
-    HAY_RAYHAN: "حي الريحان",
-
-    // بيت الوطن
-    BEIT_WATAN_3: "بيت الوطن – المنطقة الثالثة",
-    BEIT_WATAN_13: "بيت الوطن – المنطقة الثالثة عشرة",
 };
+
+export const ACTIVE_ZONES = [
+    "RESIDENTIAL_1",
+    "RESIDENTIAL_2",
+    "RESIDENTIAL_3",
+    "RESIDENTIAL_4",
+    "RESIDENTIAL_7",
+    "RESIDENTIAL_8",
+    "RESIDENTIAL_9",
+    "RESIDENTIAL_10",
+] as const satisfies readonly Zone[];
 
 export const ZONE_GROUPS: { label: string; zones: Zone[] }[] = [
     {
         label: "المناطق السكنية",
-        zones: Array.from(
-            { length: 36 },
-            (_, i) => `RESIDENTIAL_${i + 1}` as Zone
-        ),
-    },
-    {
-        label: "ابن بيتك",
-        zones: ["IBN_BAYTIK_1", "IBN_BAYTIK_2", "IBN_BAYTIK_3"],
-    },
-    {
-        label: "مجمعات ومناطق",
-        zones: ["DAR_MISR", "PARAMETER", "ALFI_FADDAN", "QURTUBA", "AWQAF"],
-    },
-    {
-        label: "أحياء",
-        zones: [
-            "HAY_ZAYTOUN",
-            "HAY_NAKHIL",
-            "HAY_FERDOUS",
-            "HAY_RAWDA",
-            "HAY_RAYHAN",
-        ],
-    },
-    {
-        label: "بيت الوطن",
-        zones: ["BEIT_WATAN_3", "BEIT_WATAN_13"],
+        zones: [...ACTIVE_ZONES],
     },
 ];
 
@@ -189,13 +124,10 @@ export const VOLUNTEER_STATUS_TRANSITIONS: Partial<Record<DonationStatus, Donati
 
 export const SITE_URL = "https://zadalkhayr.org";
 export const CONTACT_EMAIL = SITE.email;
-export const WHATSAPP_URL = SITE.whatsapp;
 
 export const SOCIAL_PROFILE_URLS = {
     facebook: "https://web.facebook.com/profile.php?id=61586733778998",
-    whatsapp: WHATSAPP_URL,
     instagram: "https://www.instagram.com/zadalkhayrorg/",
-    youtube: "https://www.youtube.com/@zadalkhayrorg",
     tiktok: "https://www.tiktok.com/@zadalkhayr.org",
 } as const;
 

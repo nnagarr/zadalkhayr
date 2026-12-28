@@ -64,35 +64,28 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
     };
 
     return (
-        <header className="sticky top-0 z-40 bg-surface border-b border-line">
+        <header className="sticky top-0 z-40 bg-canvas/95 border-b border-line/60">
             <div className="container-page">
-                <div className="h-16 md:h-[72px] flex items-center justify-between gap-4">
+                <div className="h-14 flex items-center justify-between gap-4">
                     <Link
                         href="/"
                         onClick={closeAll}
-                        className="flex items-center gap-2.5 shrink-0 rounded-[8px] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+                        className="flex items-center gap-2 shrink-0 rounded-[8px] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
                     >
-                        <div className="relative size-8 rounded-[8px] bg-ink p-1 shrink-0">
-                            <Image
-                                src="/logo/logo.png"
-                                alt={SITE.name}
-                                width={32}
-                                height={32}
-                                className="size-full object-contain"
-                                priority
-                            />
-                        </div>
-                        <div className="flex flex-col leading-tight">
-                            <span className="text-[18px] leading-[22px] font-bold text-ink">
-                                {SITE.name}
-                            </span>
-                            <span className="text-caption text-ink-3 hidden sm:block">
-                                مبادرة خيرية رمضانية
-                            </span>
-                        </div>
+                        <Image
+                            src="/logo/logo.png"
+                            alt={SITE.name}
+                            width={36}
+                            height={36}
+                            className="size-9 object-contain shrink-0"
+                            priority
+                        />
+                        <span className="text-[20px] leading-none font-bold text-ink">
+                            {SITE.name}
+                        </span>
                     </Link>
 
-                    <nav aria-label="التنقل الرئيسي" className="hidden md:flex items-center gap-7">
+                    <nav aria-label="التنقل الرئيسي" className="hidden md:flex items-center gap-6">
                         {navLinks.map((link) => {
                             const isActive = isLinkActive(link.href);
                             return (
@@ -100,7 +93,7 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                                     key={link.href}
                                     href={link.href}
                                     aria-current={isActive ? "page" : undefined}
-                                    className={`py-2 text-body transition-colors border-b-2 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-4 ${
+                                    className={`py-1.5 text-small transition-colors border-b-2 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-4 ${
                                         isActive
                                             ? "text-ink font-semibold border-brand"
                                             : "text-ink-2 hover:text-ink border-transparent"
@@ -113,7 +106,7 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                     </nav>
 
                     <div className="flex items-center gap-2 shrink-0">
-                        <Button asChild size="sm" className="md:hidden">
+                        <Button asChild size="sm" className="md:hidden h-9 px-3.5">
                             <Link href="/donate" onClick={closeAll}>
                                 تبرع
                             </Link>
@@ -127,9 +120,9 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                                     aria-expanded={isAccountMenuOpen}
                                     aria-haspopup="menu"
                                     aria-label={userName || "حسابي"}
-                                    className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 text-small font-semibold text-ink hover:bg-surface-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+                                    className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 text-small font-semibold text-ink hover:bg-surface-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
                                 >
-                                    <span className="size-7 rounded-full bg-brand-soft text-brand-strong flex items-center justify-center text-small font-bold">
+                                    <span className="size-6 rounded-full bg-brand-soft text-brand-strong flex items-center justify-center text-caption font-bold">
                                         {userName?.charAt(0) || "م"}
                                     </span>
                                     <span className="max-w-28 truncate">{userName || "حسابي"}</span>
@@ -179,7 +172,7 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                                 )}
                             </div>
                         ) : (
-                            <Button asChild size="lg" className="hidden md:inline-flex">
+                            <Button asChild size="sm" className="hidden md:inline-flex h-9 px-4">
                                 <Link href="/donate">تبرع بالطعام</Link>
                             </Button>
                         )}

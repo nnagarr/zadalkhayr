@@ -1,6 +1,6 @@
-import { DeliveryMethod, DonationStatus, Gender, VehicleType, Zone } from "@prisma/client";
+import { DeliveryMethod, DonationStatus, Gender, VehicleType } from "@prisma/client";
 import { z } from "zod";
-import { USER_ROLES } from "./constants.ts";
+import { ACTIVE_ZONES, USER_ROLES } from "./constants.ts";
 import {
     EGYPTIAN_PHONE_REGEX,
     MAX_LENGTHS,
@@ -86,7 +86,7 @@ export const passwordChangeSchema = z
 
 export const volunteerProfileSchema = z.object({
     vehicleType: z.enum(VehicleType, { message: "يرجى اختيار نوع المركبة" }),
-    zone: z.enum(Zone, { message: "يرجى اختيار المنطقة" }),
+    zone: z.enum(ACTIVE_ZONES, { message: "يرجى اختيار المنطقة" }),
     addressText: z
         .string()
         .trim()
@@ -105,7 +105,7 @@ export const volunteerRegistrationSchema = z.object({
         .trim()
         .min(5, "العنوان يجب أن يكون مفصلاً")
         .max(MAX_LENGTHS.address, `العنوان طويل جداً (الحد الأقصى ${MAX_LENGTHS.address} حرف)`),
-    zone: z.enum(Zone, { message: "يرجى اختيار المنطقة" }),
+    zone: z.enum(ACTIVE_ZONES, { message: "يرجى اختيار المنطقة" }),
     gender: z.enum(Gender, { message: "يرجى اختيار النوع" }),
     dateOfBirth: z
         .string()
@@ -147,7 +147,7 @@ export const donationSchema = z
     })
     .superRefine((data, ctx) => {
         if (data.deliveryMethod === "PICKUP") {
-            const zoneParsed = z.enum(Zone).safeParse(data.zone);
+            const zoneParsed = z.enum(ACTIVE_ZONES).safeParse(data.zone);
             if (!zoneParsed.success) {
                 ctx.addIssue({
                     code: "custom",

@@ -2,22 +2,25 @@
 @import "tw-animate-css";
 
 :root {
-  color-scheme: light;
-  --canvas: #FAF8F5;
-  --surface: #FFFFFF;
-  --surface-2: #F4F1EC;
-  --line: #E6E0D6;
-  --ink: #1C1917;
-  --ink-2: #57534E;
-  --ink-3: #78716C;
-  --brand: #B45309;
-  --brand-strong: #92400E;
-  --brand-soft: #FDF6E9;
-  --teal: #0F766E;
-  --teal-soft: #ECFDF5;
-  --success: #15803D;
-  --danger: #B91C1C;
-  --info: #1D4ED8;
+  color-scheme: dark;
+  --canvas: #00072F;
+  --surface: #0A1340;
+  --surface-2: #121D4F;
+  --line: #23306A;
+  --ink: #F4F6FB;
+  --ink-2: #C2CBE0;
+  --ink-3: #94A3C4;
+  --brand: #F3C54C;
+  --brand-strong: #F7D46F;
+  --brand-soft: #141E4A;
+  --brand-ink: #00072F;
+  --logo-bg: #00072F;
+  --footer: #00041F;
+  --teal: #2DD4BF;
+  --teal-soft: #0B2A3A;
+  --success: #4ADE80;
+  --danger: #F87171;
+  --info: #60A5FA;
 }
 
 @theme inline {
@@ -34,6 +37,9 @@
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-logo-bg: var(--logo-bg);
+  --color-footer: var(--footer);
   --color-teal: var(--teal);
   --color-teal-soft: var(--teal-soft);
   --color-success: var(--success);
@@ -48,7 +54,7 @@
   --color-popover: var(--surface);
   --color-popover-foreground: var(--ink);
   --color-primary: var(--brand);
-  --color-primary-foreground: #FFFFFF;
+  --color-primary-foreground: var(--brand-ink);
   --color-secondary: var(--surface-2);
   --color-secondary-foreground: var(--ink);
   --color-muted: var(--surface-2);
@@ -183,7 +189,7 @@
 
 /* Native dialog backdrop styling */
 dialog::backdrop {
-  background: rgba(28, 25, 23, 0.45);
+  background: rgba(0, 7, 47, 0.72);
 }
 
 /* Prevent scroll bleed when a modal dialog is open */

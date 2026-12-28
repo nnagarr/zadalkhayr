@@ -4,7 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { Loader2, Minus, Phone, Plus, User } from "lucide-react";
 import { AuthInput } from "@/components/auth-shell";
 import { FieldError, StatusAlert } from "@/components/form-feedback";
-import { BackLink, PageHeader, PageShell } from "@/components/page-shell";
+import { PageHeader, PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -117,8 +117,6 @@ export function DonateForm({
 
     return (
         <PageShell width="narrow">
-            <BackLink className="mb-4" />
-
             <PageHeader
                 compact
                 title="تبرع بالطعام"
@@ -127,14 +125,14 @@ export function DonateForm({
 
             {renderStatusBanner()}
 
-            <div className="bg-surface rounded-[14px] border border-line p-5 md:p-8">
+            <div className="bg-surface rounded-[12px] border border-line p-5 md:p-6">
                 {state.error && (
-                    <StatusAlert variant="error" className="mb-6">
+                    <StatusAlert variant="error" className="mb-5">
                         {state.error}
                     </StatusAlert>
                 )}
 
-                <form action={formAction} onSubmit={handleSubmit} noValidate className="space-y-6">
+                <form action={formAction} onSubmit={handleSubmit} noValidate className="space-y-5">
                     <input type="hidden" name="deliveryMethod" value="PICKUP" />
                     <input type="hidden" name="zone" value={zone} />
                     <input type="hidden" name="description" value={description} />

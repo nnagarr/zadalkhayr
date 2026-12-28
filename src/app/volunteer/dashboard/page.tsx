@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CheckCircle2, ClipboardList, Clock, Home, Package } from "lucide-react";
+import { CheckCircle2, ClipboardList, Clock, Package } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { StatCard } from "@/components/stat-card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ACTIVE_DONATION_STATUSES } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { getCairoDayRangeUTC } from "@/lib/egypt-time";
@@ -168,14 +166,7 @@ export default async function VolunteerDashboardPage() {
                             أهلاً بك <span className="text-ink font-semibold">{user.name}</span>
                         </p>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <Badge variant="teal">متطوع</Badge>
-                        <Button asChild variant="outline" size="icon" aria-label="العودة للرئيسية">
-                            <Link href="/">
-                                <Home className="size-5" aria-hidden="true" />
-                            </Link>
-                        </Button>
-                    </div>
+                    <Badge variant="teal">متطوع</Badge>
                 </div>
             </div>
 

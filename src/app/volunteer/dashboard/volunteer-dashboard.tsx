@@ -148,7 +148,7 @@ export function VolunteerDashboardClient({
                                 <span
                                     className={`inline-flex min-w-5 h-5 px-1.5 items-center justify-center rounded-full text-caption tabular-nums ${
                                         tab.isAlert && tab.count > 0
-                                            ? "bg-danger text-white"
+                                            ? "bg-danger text-brand-ink"
                                             : "bg-surface-2 text-ink-2"
                                     }`}
                                 >

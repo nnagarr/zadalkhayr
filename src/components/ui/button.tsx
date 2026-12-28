@@ -10,11 +10,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-brand text-white hover:bg-brand-strong",
+          "bg-brand text-brand-ink hover:bg-brand-strong",
         teal:
-          "bg-teal text-white hover:bg-teal/90",
+          "bg-teal text-brand-ink hover:bg-teal/90",
         success:
-          "bg-success text-white hover:bg-success/90",
+          "bg-success text-brand-ink hover:bg-success/90",
         destructive:
           "bg-danger/10 text-danger border border-danger/25 hover:bg-danger/15",
         outline:

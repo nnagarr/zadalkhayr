@@ -12,7 +12,7 @@ export const metadata = buildNoIndexMetadata({
 export default function NotFound() {
     return (
         <PageShell width="narrow">
-            <div className="py-12 md:py-20 text-center space-y-5">
+            <div className="py-8 md:py-14 text-center space-y-4">
                 <p className="text-[48px] leading-[56px] font-bold text-ink tabular-nums">
                     404
                 </p>

@@ -1,10 +1,10 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Clock, MessageCircle } from "lucide-react";
-import { BackLink, PageShell } from "@/components/page-shell";
+import { Clock } from "lucide-react";
+import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { buildNoIndexMetadata } from "@/lib/seo";
 import { getCurrentUser, getSession, isPhoneBlockedCached } from "@/lib/session";
-import { SITE } from "@/lib/site-config";
 
 export const metadata = buildNoIndexMetadata({
     title: "طلب التطوع قيد المراجعة",
@@ -36,32 +36,23 @@ export default async function VolunteerPendingPage() {
 
     return (
         <PageShell width="narrow">
-            <BackLink />
-
-            <div className="bg-surface rounded-[14px] border border-line p-6 md:p-8 text-center space-y-5">
-                <div className="size-16 rounded-full bg-surface-2 text-brand flex items-center justify-center mx-auto">
-                    <Clock className="size-8" aria-hidden="true" />
+            <div className="bg-surface rounded-[12px] border border-line p-6 text-center space-y-4">
+                <div className="size-12 rounded-full bg-surface-2 text-brand flex items-center justify-center mx-auto">
+                    <Clock className="size-6" aria-hidden="true" />
                 </div>
 
                 <div>
-                    <h1 className="text-h1 font-bold text-ink mb-2">طلبك قيد المراجعة</h1>
-                    <p className="text-body-lg text-ink font-semibold">{user.name}</p>
+                    <h1 className="text-h2 font-bold text-ink mb-1.5">طلبك قيد المراجعة</h1>
+                    <p className="text-body text-ink font-semibold">{user.name}</p>
                 </div>
 
-                <p className="text-body text-ink-2 max-w-[46ch] mx-auto">
-                    طلبك وصل. هنراجعه ونكلمك على واتساب.
+                <p className="text-small text-ink-2 max-w-[44ch] mx-auto">
+                    طلبك وصل. هنراجعه ونتواصل معاك على رقمك.
                 </p>
 
-                <div className="pt-2">
-                    <Button asChild variant="link" size="lg">
-                        <a
-                            href={SITE.whatsapp}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <MessageCircle className="size-5" aria-hidden="true" />
-                            كلمنا على واتساب
-                        </a>
+                <div className="pt-1">
+                    <Button asChild variant="link" size="default">
+                        <Link href="/contact">تواصل معنا</Link>
                     </Button>
                 </div>
             </div>

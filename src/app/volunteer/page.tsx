@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Clock, Star, User, Users } from "lucide-react";
+import { User } from "lucide-react";
 import { AccountBlockedCard } from "@/components/account-blocked-card";
 import { StatusAlert } from "@/components/form-feedback";
 import { JsonLd } from "@/components/json-ld";
-import { BackLink, PageHeader, PageShell } from "@/components/page-shell";
+import { PageHeader, PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { buildBreadcrumbJsonLd, buildPublicMetadata } from "@/lib/seo";
 import { getCurrentUser, getSession, isPhoneBlockedCached } from "@/lib/session";
@@ -24,17 +24,17 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd([
 
 const benefits = [
     {
-        icon: Users,
+        number: "01",
         title: "عمل جماعي",
         subtitle: "انضم لفريق متعاون",
     },
     {
-        icon: Clock,
+        number: "02",
         title: "بركة الوقت",
         subtitle: "استثمر وقتك في الخير",
     },
     {
-        icon: Star,
+        number: "03",
         title: "أجر عظيم",
         subtitle: "ثواب إفطار الصائمين",
     },
@@ -67,61 +67,53 @@ export default async function VolunteerPage() {
     return (
         <PageShell width="wide">
             <JsonLd data={breadcrumbJsonLd} />
-            <BackLink />
 
             <PageHeader
+                compact
+                eyebrow="التطوع"
                 title="انضم لفريق التطوع"
                 subtitle="سجل بياناتك، وهنراجع الطلب ونكلمك."
             />
 
-            <div className="mb-8 md:mb-10">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    {benefits.map(({ icon: Icon, title, subtitle }) => (
-                        <div
-                            key={title}
-                            className="p-5 rounded-[14px] bg-surface border border-line text-center"
-                        >
-                            <div className="size-10 rounded-[10px] bg-brand-soft text-brand flex items-center justify-center mx-auto mb-3">
-                                <Icon className="size-5" aria-hidden="true" />
-                            </div>
-                            <h2 className="text-body font-semibold text-ink mb-1">
-                                {title}
-                            </h2>
-                            <p className="text-small text-ink-2">
-                                {subtitle}
-                            </p>
-                        </div>
-                    ))}
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8 mb-8 max-w-2xl mx-auto">
+                {benefits.map(({ number, title, subtitle }) => (
+                    <div key={title} className="border-t border-line pt-4">
+                        <span className="block text-caption font-semibold text-brand tabular-nums mb-1.5">
+                            {number}
+                        </span>
+                        <h2 className="text-body font-semibold text-ink mb-0.5">
+                            {title}
+                        </h2>
+                        <p className="text-small text-ink-2">{subtitle}</p>
+                    </div>
+                ))}
             </div>
 
-            <div className="max-w-2xl mx-auto">
+            <div className="max-w-xl mx-auto">
                 {!session?.user ? (
-                    <div className="bg-surface rounded-[14px] border border-line p-6 md:p-8 text-center">
-                        <div className="size-14 rounded-[10px] bg-brand-soft text-brand flex items-center justify-center mx-auto mb-5">
-                            <User className="size-7" aria-hidden="true" />
-                        </div>
-                        <h2 className="text-h2 text-ink mb-2">سجّل دخولك أولاً</h2>
-                        <p className="text-body text-ink-2 mb-6">
+                    <div className="bg-surface rounded-[12px] border border-line p-6 text-center">
+                        <User className="size-6 text-brand mx-auto mb-3" aria-hidden="true" />
+                        <h2 className="text-h3 text-ink mb-1.5">سجّل دخولك أولاً</h2>
+                        <p className="text-small text-ink-2 mb-5">
                             للتسجيل كمتطوع، يجب أن يكون لديك حساب على المنصة
                         </p>
-                        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                            <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto px-8">
+                        <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
+                            <Button asChild variant="secondary" size="default" className="w-full sm:w-auto px-6">
                                 <Link href="/login">تسجيل الدخول</Link>
                             </Button>
-                            <Button asChild size="lg" className="w-full sm:w-auto px-8">
+                            <Button asChild size="default" className="w-full sm:w-auto px-6">
                                 <Link href="/signup">إنشاء حساب جديد</Link>
                             </Button>
                         </div>
                     </div>
                 ) : (
-                    <div className="bg-surface rounded-[14px] border border-line p-5 md:p-8">
-                        <StatusAlert variant="info" className="mb-6">
+                    <div className="bg-surface rounded-[12px] border border-line p-5 md:p-6">
+                        <StatusAlert variant="info" className="mb-5">
                             <strong className="font-semibold">ملاحظة مهمة:</strong> سيتم مراجعة طلبك من قبل الإدارة.
                         </StatusAlert>
 
-                        <div className="mb-6">
-                            <h2 className="text-h2 text-ink mb-1">نموذج التسجيل</h2>
+                        <div className="mb-5">
+                            <h2 className="text-h3 text-ink mb-1">نموذج التسجيل</h2>
                             <p className="text-small text-ink-2">
                                 أكمل البيانات التالية للانضمام لفريق التطوع
                             </p>
