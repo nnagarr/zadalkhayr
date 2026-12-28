@@ -36,7 +36,7 @@ export function AvailableDonationsTab({
     }
 
     return (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {donations.map((donation) => {
                 const isInMyZone = donation.zone === volunteerZone;
                 return (

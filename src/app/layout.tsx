@@ -102,7 +102,7 @@ export default async function RootLayout({
                     isAdmin={isAdmin}
                     signOutAction={signOutAction}
                 />
-                <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+                <main id="main-content" tabIndex={-1} className="flex-1 pt-14 outline-none">
                     {children}
                 </main>
                 <Footer />

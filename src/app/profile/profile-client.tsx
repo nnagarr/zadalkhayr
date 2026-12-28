@@ -105,7 +105,7 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
     return (
         <div className="space-y-6">
             {/* Header Card */}
-            <div className="bg-surface rounded-[12px] border border-line p-5 flex flex-col md:flex-row items-center gap-4">
+            <div className="bg-surface rounded-[12px] border border-line p-4 sm:p-5 flex flex-col md:flex-row items-center gap-4">
                 <div className="size-14 rounded-full bg-brand-soft text-brand-strong flex items-center justify-center text-h2 font-bold shrink-0">
                     {user.name.charAt(0)}
                 </div>
@@ -127,7 +127,7 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
 
             <div className="grid md:grid-cols-2 gap-5">
                 {/* Edit Profile Form */}
-                <div className="bg-surface rounded-[12px] border border-line p-5">
+                <div className="bg-surface rounded-[12px] border border-line p-4 sm:p-5">
                     <h2 className="text-h3 text-ink mb-5 flex items-center gap-2">
                         <User className="size-5 text-brand" aria-hidden="true" />
                         بياناتك
@@ -172,7 +172,7 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                 </div>
 
                 {/* Change Password Form */}
-                <div className="bg-surface rounded-[12px] border border-line p-5">
+                <div className="bg-surface rounded-[12px] border border-line p-4 sm:p-5">
                     <h2 className="text-h3 text-ink mb-5 flex items-center gap-2">
                         <Lock className="size-5 text-brand" aria-hidden="true" />
                         كلمة المرور
@@ -230,7 +230,7 @@ export function ProfileClient({ user, donations, donationsCount }: ProfileClient
                 </div>
 
                 {/* Address and Vehicle Information Form */}
-                <div className="bg-surface rounded-[12px] border border-line p-5 md:col-span-2">
+                <div className="bg-surface rounded-[12px] border border-line p-4 sm:p-5 md:col-span-2">
                     <h2 className="text-h3 text-ink mb-5 flex items-center gap-2">
                         <IdCard className="size-5 text-brand" aria-hidden="true" />
                         بيانات العنوان والمركبة (للمتطوعين)

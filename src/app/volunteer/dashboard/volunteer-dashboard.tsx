@@ -124,7 +124,7 @@ export function VolunteerDashboardClient({
                 <div
                     role="tablist"
                     aria-label="أقسام لوحة المتطوعين"
-                    className="flex gap-6 overflow-x-auto"
+                    className="flex gap-4 sm:gap-6 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0"
                 >
                     {tabs.map((tab) => {
                         const isActive = activeTab === tab.id;
@@ -135,7 +135,7 @@ export function VolunteerDashboardClient({
                                 role="tab"
                                 aria-selected={isActive}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`inline-flex items-center gap-2 pb-3 text-body border-b-2 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
+                                className={`inline-flex items-center gap-2 min-h-11 pb-2.5 text-small sm:text-body border-b-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
                                     isActive
                                         ? "border-brand text-ink font-semibold"
                                         : "border-transparent text-ink-2 hover:text-ink"

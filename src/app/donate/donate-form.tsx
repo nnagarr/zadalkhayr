@@ -125,7 +125,7 @@ export function DonateForm({
 
             {renderStatusBanner()}
 
-            <div className="bg-surface rounded-[12px] border border-line p-5 md:p-6">
+            <div className="bg-surface rounded-[12px] border border-line p-4 sm:p-5 md:p-6">
                 {state.error && (
                     <StatusAlert variant="error" className="mb-5">
                         {state.error}
@@ -351,27 +351,27 @@ export function DonateForm({
                             <button
                                 type="button"
                                 onClick={() => nameInputRef.current?.focus()}
-                                className="text-small font-semibold text-brand-strong hover:text-brand underline-offset-4 hover:underline cursor-pointer rounded-[4px] focus-visible:outline-2 focus-visible:outline-brand"
+                                className="min-h-10 px-2 -my-2 inline-flex items-center text-small font-semibold text-brand-strong hover:text-brand underline-offset-4 hover:underline cursor-pointer rounded-[4px] focus-visible:outline-2 focus-visible:outline-brand"
                             >
                                 تعديل
                             </button>
                         </div>
                         <dl className="space-y-2 text-small">
-                            <div className="flex items-center justify-between gap-4">
-                                <dt className="text-ink-2">الاسم</dt>
-                                <dd className="text-ink font-semibold text-end">
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="text-ink-2 shrink-0">الاسم</dt>
+                                <dd className="text-ink font-semibold text-end break-words min-w-0">
                                     {donorName.trim() || "—"}
                                 </dd>
                             </div>
-                            <div className="flex items-center justify-between gap-4">
-                                <dt className="text-ink-2">رقم الموبايل</dt>
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="text-ink-2 shrink-0">رقم الموبايل</dt>
                                 <dd className="text-ink font-semibold tabular-nums" dir="ltr">
                                     {donorPhone.trim() || "—"}
                                 </dd>
                             </div>
-                            <div className="flex items-center justify-between gap-4">
-                                <dt className="text-ink-2">المنطقة</dt>
-                                <dd className="text-ink font-semibold text-end">
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="text-ink-2 shrink-0">المنطقة</dt>
+                                <dd className="text-ink font-semibold text-end break-words min-w-0">
                                     {selectedZoneLabel}
                                 </dd>
                             </div>

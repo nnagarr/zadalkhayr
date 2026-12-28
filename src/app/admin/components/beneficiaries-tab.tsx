@@ -62,7 +62,7 @@ export function BeneficiariesTab() {
                 إدارة المستفيدين
             </h2>
 
-            <div className="bg-surface rounded-[14px] border border-line p-6">
+            <div className="bg-surface rounded-[14px] border border-line p-4 sm:p-6">
                 <h3 className="text-body font-semibold text-ink mb-3 flex items-center gap-2">
                     <Upload className="size-4 text-brand" aria-hidden="true" />
                     استيراد المستفيدين من ملف JSON
@@ -71,7 +71,7 @@ export function BeneficiariesTab() {
                 <p className="text-small text-ink-2 mb-4">
                     قم برفع ملف JSON يحتوي على بيانات المستفيدين. الملف يجب أن يكون مصفوفة تحتوي
                     على:{" "}
-                    <code className="bg-surface-2 border border-line px-2 py-0.5 rounded-[6px] text-ink">
+                    <code className="bg-surface-2 border border-line px-2 py-0.5 rounded-[6px] text-ink break-all">
                         name, phoneNumber, zone, address, familyMembers
                     </code>
                 </p>
@@ -126,7 +126,7 @@ export function BeneficiariesTab() {
                 )}
             </div>
 
-            <div className="bg-surface-2 border border-line rounded-[14px] p-6">
+            <div className="bg-surface-2 border border-line rounded-[14px] p-4 sm:p-6">
                 <h4 className="text-body font-semibold text-ink mb-3">تنسيق الملف المطلوب:</h4>
                 <pre
                     dir="ltr"

@@ -72,7 +72,7 @@ export function MyOrdersTab({ activeOrders, loadingAction, runAction }: MyOrders
                             className={`absolute top-0 inset-x-0 h-1 ${STATUS_BAR_COLORS[donation.status]}`}
                             aria-hidden="true"
                         />
-                        <CardContent className="grid md:grid-cols-2 gap-6">
+                        <CardContent className="grid md:grid-cols-2 gap-5 md:gap-6">
                             <div className="space-y-4">
                                 <div className="flex items-center gap-3">
                                     <Badge className={STATUS_COLORS[donation.status]}>

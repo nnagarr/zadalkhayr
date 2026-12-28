@@ -78,9 +78,9 @@ export function FaqAccordion({ items }: { items: FaqItemData[] }) {
                                 onClick={() => setOpenIndex(isOpen ? null : index)}
                                 aria-expanded={isOpen}
                                 aria-controls={panelId}
-                                className="w-full text-start px-5 py-3.5 md:py-4 flex items-center justify-between gap-4 cursor-pointer hover:bg-surface-2/60 transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2"
+                                className="w-full min-h-12 text-start px-4 sm:px-5 py-3.5 md:py-4 flex items-center justify-between gap-3 sm:gap-4 cursor-pointer hover:bg-surface-2/60 transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2"
                             >
-                                <span className="text-body font-semibold text-ink flex-1 text-start">
+                                <span className="text-small sm:text-body font-semibold text-ink flex-1 text-start">
                                     {faq.question}
                                 </span>
                                 <ChevronDown
@@ -115,7 +115,7 @@ export function FaqAccordion({ items }: { items: FaqItemData[] }) {
                         >
                             <div className="overflow-hidden">
                                 <div
-                                    className={`px-5 pb-4 transition-transform ${
+                                    className={`px-4 sm:px-5 pb-4 transition-transform ${
                                         isExpanded
                                             ? "translate-y-0 duration-[320ms] ease-[cubic-bezier(0.2,0,0,1)]"
                                             : "-translate-y-1 duration-[220ms] ease-[cubic-bezier(0.3,0,1,1)]"

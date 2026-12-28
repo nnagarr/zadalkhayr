@@ -33,11 +33,11 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
                         <Label htmlFor="password" className="mb-0">كلمة المرور</Label>
                         <Link
                             href="/contact"
-                            className="text-small text-brand hover:text-brand-strong transition-colors rounded-[4px] focus-visible:outline-2 focus-visible:outline-brand"
+                            className="text-caption sm:text-small text-brand hover:text-brand-strong transition-colors rounded-[4px] focus-visible:outline-2 focus-visible:outline-brand"
                         >
                             تواجه مشكلة في الدخول؟
                         </Link>
@@ -56,11 +56,11 @@ export default function LoginPage() {
                             <Button
                                 type="button"
                                 variant="ghost"
-                                size="icon-sm"
+                                size="icon"
                                 onClick={() => setShowPassword((prev) => !prev)}
                                 aria-pressed={showPassword}
                                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                                className="text-ink-3 hover:text-ink"
+                                className="size-10 text-ink-3 hover:text-ink"
                             >
                                 {showPassword ? (
                                     <EyeOff className="size-5" aria-hidden="true" />

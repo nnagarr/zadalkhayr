@@ -114,12 +114,12 @@ export function UsersTab({ users, onFeedback }: UsersTabProps) {
                         onChange={(e) => setUserSearch(e.target.value)}
                     />
                 </div>
-                <div className="flex items-center gap-2.5">
-                    <Label htmlFor="users-role-filter" className="mb-0 text-small text-ink-2">
+                <div className="flex items-center justify-between sm:justify-start gap-2.5">
+                    <Label htmlFor="users-role-filter" className="mb-0 text-small text-ink-2 shrink-0">
                         الدور:
                     </Label>
                     <Select value={roleFilter} onValueChange={setRoleFilter}>
-                        <SelectTrigger id="users-role-filter" size="sm" className="w-44">
+                        <SelectTrigger id="users-role-filter" size="sm" className="flex-1 sm:flex-none w-full sm:w-44">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -146,7 +146,7 @@ export function UsersTab({ users, onFeedback }: UsersTabProps) {
             ) : (
                 <>
                     {/* Desktop Table */}
-                    <div className="hidden md:block bg-surface rounded-[14px] border border-line overflow-x-auto">
+                    <div className="hidden lg:block bg-surface rounded-[14px] border border-line overflow-x-auto">
                         <table className="w-full text-small text-start border-collapse">
                             <thead className="sticky top-0 bg-surface-2 border-b border-line text-ink-2">
                                 <tr>
@@ -240,8 +240,8 @@ export function UsersTab({ users, onFeedback }: UsersTabProps) {
                         </table>
                     </div>
 
-                    {/* Mobile Cards */}
-                    <div className="md:hidden space-y-3">
+                    {/* Mobile & Tablet Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:hidden gap-3">
                         {visibleUsers.map((user) => {
                             const roleKey = user.role as UserRole;
                             return (
@@ -290,7 +290,7 @@ export function UsersTab({ users, onFeedback }: UsersTabProps) {
                                         </div>
                                     </dl>
 
-                                    <div className="flex items-center gap-3 pt-3 border-t border-line">
+                                    <div className="flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center gap-2.5 pt-3 border-t border-line">
                                         <Select
                                             value={user.role}
                                             onValueChange={(newRole) =>
@@ -300,7 +300,7 @@ export function UsersTab({ users, onFeedback }: UsersTabProps) {
                                         >
                                             <SelectTrigger
                                                 size="sm"
-                                                className="flex-1"
+                                                className="w-full min-[380px]:flex-1"
                                                 aria-label={`دور ${user.name}`}
                                             >
                                                 <SelectValue />

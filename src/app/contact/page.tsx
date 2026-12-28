@@ -55,12 +55,12 @@ export default function ContactPage() {
             <div className="rounded-[12px] bg-surface border border-line divide-y divide-line overflow-hidden">
                 <a
                     href={`mailto:${SITE.email}`}
-                    className="flex items-center gap-3.5 px-4 py-3.5 hover:bg-surface-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2"
+                    className="flex items-center gap-3 sm:gap-3.5 px-4 min-h-14 py-3.5 hover:bg-surface-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2"
                 >
                     <Mail className="size-4 text-brand shrink-0" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                         <p className="text-small font-semibold text-ink">بريد المبادرة</p>
-                        <p className="text-caption text-ink-2 truncate">
+                        <p className="text-caption text-ink-2 break-all sm:truncate">
                             <span dir="ltr">{SITE.email}</span>
                         </p>
                     </div>
@@ -69,12 +69,12 @@ export default function ContactPage() {
 
                 <a
                     href={`mailto:${SITE.ownerEmail}`}
-                    className="flex items-center gap-3.5 px-4 py-3.5 hover:bg-surface-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2"
+                    className="flex items-center gap-3 sm:gap-3.5 px-4 min-h-14 py-3.5 hover:bg-surface-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2"
                 >
                     <Mail className="size-4 text-brand shrink-0" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                         <p className="text-small font-semibold text-ink">بريد مطور الموقع</p>
-                        <p className="text-caption text-ink-2 truncate">
+                        <p className="text-caption text-ink-2 break-all sm:truncate">
                             <span dir="ltr">{SITE.ownerEmail}</span>
                         </p>
                     </div>
@@ -87,7 +87,7 @@ export default function ContactPage() {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-3.5 px-4 py-3.5 hover:bg-surface-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2"
+                        className="flex items-center gap-3 sm:gap-3.5 px-4 min-h-14 py-3.5 hover:bg-surface-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2"
                     >
                         <Icon className="size-4 text-brand shrink-0" aria-hidden="true" />
                         <div className="min-w-0 flex-1">

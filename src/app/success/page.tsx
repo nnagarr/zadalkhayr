@@ -38,7 +38,7 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
 
     return (
         <PageShell width="narrow">
-            <div className="bg-surface rounded-[12px] border border-line p-5 md:p-6 space-y-5">
+            <div className="bg-surface rounded-[12px] border border-line p-4 sm:p-5 md:p-6 space-y-5">
                 <PageHeader
                     compact
                     className="mb-0"

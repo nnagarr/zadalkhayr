@@ -95,13 +95,13 @@ export function DonationsTab({
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-4 bg-surface rounded-[14px] border border-line p-4">
-                <div className="flex items-center gap-2.5">
-                    <Label htmlFor="donations-status-filter" className="mb-0 text-small text-ink-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 bg-surface rounded-[14px] border border-line p-4">
+                <div className="flex items-center justify-between sm:justify-start gap-2.5">
+                    <Label htmlFor="donations-status-filter" className="mb-0 text-small text-ink-2 shrink-0">
                         الحالة:
                     </Label>
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                        <SelectTrigger id="donations-status-filter" size="sm" className="w-40">
+                        <SelectTrigger id="donations-status-filter" size="sm" className="flex-1 sm:flex-none w-full sm:w-40">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -115,12 +115,12 @@ export function DonationsTab({
                     </Select>
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                    <Label htmlFor="donations-date-filter" className="mb-0 text-small text-ink-2">
+                <div className="flex items-center justify-between sm:justify-start gap-2.5">
+                    <Label htmlFor="donations-date-filter" className="mb-0 text-small text-ink-2 shrink-0">
                         التاريخ:
                     </Label>
                     <Select value={dateFilter} onValueChange={setDateFilter}>
-                        <SelectTrigger id="donations-date-filter" size="sm" className="w-36">
+                        <SelectTrigger id="donations-date-filter" size="sm" className="flex-1 sm:flex-none w-full sm:w-36">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -151,7 +151,7 @@ export function DonationsTab({
             ) : (
                 <>
                     {/* Desktop Table */}
-                    <div className="hidden md:block bg-surface rounded-[14px] border border-line overflow-x-auto">
+                    <div className="hidden lg:block bg-surface rounded-[14px] border border-line overflow-x-auto">
                         <table className="w-full text-small text-start border-collapse">
                             <thead className="sticky top-0 bg-surface-2 border-b border-line text-ink-2">
                                 <tr>
@@ -233,8 +233,8 @@ export function DonationsTab({
                         </table>
                     </div>
 
-                    {/* Mobile Cards */}
-                    <div className="md:hidden space-y-3">
+                    {/* Mobile & Tablet Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:hidden gap-3">
                         {filteredDonations.map((donation) => {
                             const isExpanded = expandedDonations.has(donation.id);
                             const assignedVolunteer = donation.volunteerId
@@ -486,7 +486,7 @@ const DonationDetailsPanel = memo(function DonationDetailsPanel({
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-line">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
                     <Button
                         size="default"
                         onClick={() =>
@@ -497,6 +497,7 @@ const DonationDetailsPanel = memo(function DonationDetailsPanel({
                             )
                         }
                         disabled={isUpdating}
+                        className="w-full sm:w-auto"
                     >
                         {isUpdating ? (
                             <>
@@ -511,7 +512,7 @@ const DonationDetailsPanel = memo(function DonationDetailsPanel({
                         type="button"
                         onClick={() => onBlockPhone(donation.donorPhone)}
                         disabled={isBlocking}
-                        className="text-small font-semibold text-danger hover:underline cursor-pointer disabled:opacity-45"
+                        className="min-h-10 text-small font-semibold text-danger hover:underline cursor-pointer disabled:opacity-45"
                     >
                         {isBlocking ? "جاري الحظر..." : "حظر المتبرع"}
                     </button>

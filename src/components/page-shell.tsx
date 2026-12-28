@@ -93,7 +93,7 @@ export function PageHeader({
     compact = false,
 }: PageHeaderProps) {
     return (
-        <div className={cn("text-center", compact ? "mb-5 md:mb-6" : "mb-6 md:mb-8", className)}>
+        <div className={cn("hero-enter text-center", compact ? "mb-5 md:mb-6" : "mb-6 md:mb-8", className)}>
             {eyebrow && (
                 <p className="text-small font-semibold text-brand mb-2">
                     {eyebrow}

@@ -83,7 +83,7 @@ export function HelpRequestsTab({
                                 </div>
                             )}
                         </div>
-                        <div className="flex gap-3 mt-5">
+                        <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 mt-5">
                             <Button
                                 variant="success"
                                 size="lg"
@@ -95,7 +95,7 @@ export function HelpRequestsTab({
                                     )
                                 }
                                 disabled={loadingAction === `resolve-${myHelpRequest.id}`}
-                                className="flex-1"
+                                className="flex-1 w-full"
                             >
                                 {loadingAction === `resolve-${myHelpRequest.id}` ? (
                                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -150,7 +150,7 @@ export function HelpRequestsTab({
                                         placeholder="أدخل العنوان أو علامة مميزة..."
                                     />
                                 </div>
-                                <div className="flex gap-3">
+                                <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
                                     <Button
                                         size="lg"
                                         onClick={() => {
@@ -170,7 +170,7 @@ export function HelpRequestsTab({
                                             );
                                         }}
                                         disabled={loadingAction === "create-help"}
-                                        className="flex-1"
+                                        className="flex-1 w-full"
                                     >
                                         {loadingAction === "create-help" ? (
                                             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

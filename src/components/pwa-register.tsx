@@ -109,7 +109,7 @@ export function PWARegister() {
                     <button
                         type="button"
                         onClick={handleUpdate}
-                        className="font-semibold text-brand underline underline-offset-4 hover:text-brand-strong cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 rounded-[4px]"
+                        className="min-h-10 inline-flex items-center font-semibold text-brand underline underline-offset-4 hover:text-brand-strong cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 rounded-[4px]"
                     >
                         حدّث
                     </button>
@@ -118,7 +118,7 @@ export function PWARegister() {
             <button
                 type="button"
                 onClick={handleInstallClick}
-                className="text-small text-ink-2 hover:text-ink underline-offset-4 hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 rounded-[4px]"
+                className="min-h-10 inline-flex items-center text-small text-ink-2 hover:text-ink underline-offset-4 hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 rounded-[4px]"
             >
                 أضف زاد الخير على شاشتك الرئيسية
             </button>

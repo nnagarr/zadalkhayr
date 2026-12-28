@@ -107,7 +107,7 @@ export default async function VolunteerPage() {
                         </div>
                     </div>
                 ) : (
-                    <div className="bg-surface rounded-[12px] border border-line p-5 md:p-6">
+                    <div className="bg-surface rounded-[12px] border border-line p-4 sm:p-5 md:p-6">
                         <StatusAlert variant="info" className="mb-5">
                             <strong className="font-semibold">ملاحظة مهمة:</strong> سيتم مراجعة طلبك من قبل الإدارة.
                         </StatusAlert>

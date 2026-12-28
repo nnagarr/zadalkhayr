@@ -68,50 +68,50 @@ export function VolunteersTab({ pendingVolunteers, onFeedback }: VolunteersTabPr
 
                                     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-8 text-small">
                                         <div className="flex items-center gap-3">
-                                            <dt className="text-ink-2 shrink-0 w-24">الهاتف</dt>
-                                            <dd dir="ltr" className="tabular-nums text-ink text-start">
+                                            <dt className="text-ink-2 shrink-0 w-20 sm:w-24">الهاتف</dt>
+                                            <dd dir="ltr" className="tabular-nums text-ink text-start min-w-0 break-all">
                                                 {volunteer.phone}
                                             </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <dt className="text-ink-2 shrink-0 w-24">الرقم القومي</dt>
-                                            <dd dir="ltr" className="tabular-nums text-ink text-start">
+                                            <dt className="text-ink-2 shrink-0 w-20 sm:w-24">الرقم القومي</dt>
+                                            <dd dir="ltr" className="tabular-nums text-ink text-start min-w-0 break-all">
                                                 {volunteer.nationalId || "—"}
                                             </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <dt className="text-ink-2 shrink-0 w-24">نوع المركبة</dt>
-                                            <dd className="text-ink">
+                                            <dt className="text-ink-2 shrink-0 w-20 sm:w-24">نوع المركبة</dt>
+                                            <dd className="text-ink min-w-0">
                                                 {volunteer.vehicleType
                                                     ? VEHICLE_TYPE_LABELS[volunteer.vehicleType]
                                                     : "—"}
                                             </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <dt className="text-ink-2 shrink-0 w-24">المنطقة</dt>
-                                            <dd className="text-ink">
+                                            <dt className="text-ink-2 shrink-0 w-20 sm:w-24">المنطقة</dt>
+                                            <dd className="text-ink min-w-0">
                                                 {volunteer.zone ? ZONE_LABELS[volunteer.zone] : "—"}
                                             </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <dt className="text-ink-2 shrink-0 w-24">النوع</dt>
-                                            <dd className="text-ink">
+                                            <dt className="text-ink-2 shrink-0 w-20 sm:w-24">النوع</dt>
+                                            <dd className="text-ink min-w-0">
                                                 {volunteer.gender
                                                     ? GENDER_LABELS[volunteer.gender]
                                                     : "—"}
                                             </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <dt className="text-ink-2 shrink-0 w-24">العمر</dt>
-                                            <dd className="text-ink tabular-nums">
+                                            <dt className="text-ink-2 shrink-0 w-20 sm:w-24">العمر</dt>
+                                            <dd className="text-ink tabular-nums min-w-0">
                                                 {volunteer.dateOfBirth
                                                     ? `${calculateAge(new Date(volunteer.dateOfBirth))} سنة`
                                                     : "—"}
                                             </dd>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <dt className="text-ink-2 shrink-0 w-24">تاريخ الطلب</dt>
-                                            <dd className="text-ink tabular-nums">
+                                            <dt className="text-ink-2 shrink-0 w-20 sm:w-24">تاريخ الطلب</dt>
+                                            <dd className="text-ink tabular-nums min-w-0">
                                                 {toWesternDigits(formatCairoDate(volunteer.createdAt))}
                                             </dd>
                                         </div>
@@ -127,7 +127,7 @@ export function VolunteersTab({ pendingVolunteers, onFeedback }: VolunteersTabPr
                                     )}
                                 </div>
 
-                                <div className="flex md:flex-col gap-2.5 pt-4 md:pt-0 border-t border-line md:border-none md:w-36 shrink-0">
+                                <div className="flex flex-col min-[360px]:flex-row md:flex-col gap-2.5 pt-4 md:pt-0 border-t border-line md:border-none md:w-36 shrink-0">
                                     <Button
                                         variant="success"
                                         onClick={() => handleDecision(volunteer, true)}

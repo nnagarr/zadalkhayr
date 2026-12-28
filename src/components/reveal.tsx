@@ -1,59 +1,81 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface RevealProps {
     children: ReactNode;
     className?: string;
     delayMs?: number;
-    threshold?: number;
+    yOffset?: number;
+    style?: CSSProperties;
 }
 
+/**
+ * Lightweight GPU-composited scroll reveal powered by IntersectionObserver.
+ * Immediately reveals items already inside/above the viewport, fires once,
+ * and stays visible under `prefers-reduced-motion: reduce`.
+ */
 export function Reveal({
     children,
     className,
     delayMs = 0,
-    threshold = 0.15,
+    yOffset = 18,
+    style,
 }: RevealProps) {
-    // Keep server-rendered content visible by default so crawlers and non-JS
-    // visitors always see every section without scroll-gated opacity: 0.
-    const [isHiddenForReveal, setIsHiddenForReveal] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
+    const [visible, setVisible] = useState(false);
 
     useEffect(() => {
-        const element = ref.current;
-        if (!element) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const el = ref.current;
+        if (!el) return;
 
-        // Only animate sections that start below the initial viewport fold.
-        const rect = element.getBoundingClientRect();
-        if (rect.top <= window.innerHeight * 0.95) return;
+        if (
+            typeof IntersectionObserver === "undefined" ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+            const raf = requestAnimationFrame(() => setVisible(true));
+            return () => cancelAnimationFrame(raf);
+        }
+
+        // Reveal immediately if already inside or above the viewport on mount.
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= window.innerHeight * 0.96) {
+            const raf = requestAnimationFrame(() => setVisible(true));
+            return () => cancelAnimationFrame(raf);
+        }
 
         const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsHiddenForReveal(false);
-                    observer.disconnect();
+            (entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting || entry.boundingClientRect.top <= 0) {
+                        setVisible(true);
+                        observer.disconnect();
+                        break;
+                    }
                 }
             },
-            { threshold }
+            {
+                threshold: 0.08,
+                rootMargin: "0px 0px -24px 0px",
+            }
         );
 
-        setIsHiddenForReveal(true);
-        observer.observe(element);
+        observer.observe(el);
         return () => observer.disconnect();
-    }, [threshold]);
+    }, []);
 
     return (
         <div
             ref={ref}
-            className={cn(
-                "transition-all duration-700 motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0",
-                isHiddenForReveal ? "opacity-0 translate-y-8" : "opacity-100 translate-y-0",
-                className
-            )}
-            style={delayMs ? { transitionDelay: `${delayMs}ms` } : undefined}
+            data-reveal=""
+            data-visible={visible ? "true" : "false"}
+            style={{
+                ...style,
+                ["--reveal-delay" as string]: `${delayMs}ms`,
+                ["--reveal-y" as string]: `${yOffset}px`,
+            }}
+            className={cn("reveal-item", className)}
         >
             {children}
         </div>

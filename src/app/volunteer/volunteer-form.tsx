@@ -166,7 +166,7 @@ export function VolunteerRegistrationForm() {
                         <p className="text-body font-semibold text-ink">
                             نوع المركبة <span className="text-danger">*</span>
                         </p>
-                        <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="نوع المركبة">
+                        <div className="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label="نوع المركبة">
                             {(Object.entries(VEHICLE_TYPE_LABELS) as [VehicleType, string][]).map(
                                 ([value, label]) => {
                                     const Icon = VEHICLE_ICONS[value];
@@ -174,7 +174,7 @@ export function VolunteerRegistrationForm() {
                                     return (
                                         <label
                                             key={value}
-                                            className={`p-4 rounded-[10px] border-2 text-center transition-colors cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand has-[:focus-visible]:outline-offset-2 ${
+                                            className={`p-2.5 sm:p-4 rounded-[10px] border-2 text-center transition-colors cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand has-[:focus-visible]:outline-offset-2 ${
                                                 selected
                                                     ? "border-brand bg-brand-soft"
                                                     : "border-line bg-surface hover:bg-surface-2"
@@ -190,17 +190,17 @@ export function VolunteerRegistrationForm() {
                                                 required
                                             />
                                             <span
-                                                className={`size-10 mx-auto rounded-[10px] flex items-center justify-center mb-2 ${
+                                                className={`size-9 sm:size-10 mx-auto rounded-[10px] flex items-center justify-center mb-1.5 sm:mb-2 ${
                                                     selected
                                                         ? "bg-surface text-brand"
                                                         : "bg-surface-2 text-ink-2"
                                                 }`}
                                                 aria-hidden="true"
                                             >
-                                                <Icon className="size-5" />
+                                                <Icon className="size-4 sm:size-5" />
                                             </span>
                                             <span
-                                                className={`block text-small font-semibold ${
+                                                className={`block text-[13px] sm:text-small font-semibold leading-tight ${
                                                     selected ? "text-brand-strong" : "text-ink"
                                                 }`}
                                             >
@@ -272,7 +272,7 @@ export function VolunteerRegistrationForm() {
 
             {/* Client-side consent */}
             <div className="border-t border-line pt-5">
-                <label className="flex items-start gap-3 cursor-pointer">
+                <label className="flex items-start gap-3 py-1 min-h-11 cursor-pointer">
                     <input
                         type="checkbox"
                         checked={consentAccepted}

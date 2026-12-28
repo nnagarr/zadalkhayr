@@ -21,22 +21,22 @@ export function StatCard({
     return (
         <div
             className={cn(
-                "bg-surface rounded-[14px] border border-line p-4 md:p-6 flex flex-col justify-between",
+                "bg-surface rounded-[14px] border border-line p-3.5 sm:p-4 md:p-6 flex flex-col justify-between",
                 className
             )}
         >
-            <div className="flex items-start justify-between gap-3 mb-3">
-                <p className="text-small text-ink-2">{label}</p>
+            <div className="flex items-start justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-3">
+                <p className="text-[13px] sm:text-small leading-snug text-ink-2">{label}</p>
                 <div
                     className={cn(
-                        "size-10 rounded-[10px] flex items-center justify-center shrink-0",
+                        "size-9 sm:size-10 rounded-[10px] flex items-center justify-center shrink-0",
                         iconClass
                     )}
                 >
-                    <Icon className="size-5" aria-hidden="true" />
+                    <Icon className="size-4 sm:size-5" aria-hidden="true" />
                 </div>
             </div>
-            <p className={cn("text-h1 font-bold tabular-nums", valueClass)}>
+            <p className={cn("text-h2 sm:text-h1 font-bold tabular-nums", valueClass)}>
                 {value}
             </p>
         </div>

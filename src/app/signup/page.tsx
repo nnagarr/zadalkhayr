@@ -72,11 +72,11 @@ export default function SignupPage() {
                             <Button
                                 type="button"
                                 variant="ghost"
-                                size="icon-sm"
+                                size="icon"
                                 onClick={() => setShowPassword((prev) => !prev)}
                                 aria-pressed={showPassword}
                                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                                className="text-ink-3 hover:text-ink"
+                                className="size-10 text-ink-3 hover:text-ink"
                             >
                                 {showPassword ? (
                                     <EyeOff className="size-5" aria-hidden="true" />
