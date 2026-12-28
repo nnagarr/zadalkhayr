@@ -172,9 +172,14 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                                 )}
                             </div>
                         ) : (
-                            <Button asChild size="sm" className="hidden md:inline-flex h-9 px-4">
-                                <Link href="/donate">تبرع بالطعام</Link>
-                            </Button>
+                            <div className="hidden md:flex items-center gap-2">
+                                <Button asChild variant="ghost" size="sm" className="h-9 px-3">
+                                    <Link href="/login">دخول</Link>
+                                </Button>
+                                <Button asChild size="sm" className="h-9 px-4">
+                                    <Link href="/signup">حساب جديد</Link>
+                                </Button>
+                            </div>
                         )}
 
                         <Button
