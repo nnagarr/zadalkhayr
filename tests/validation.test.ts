@@ -86,10 +86,19 @@ describe("zod schemas", () => {
         assert.equal(donationSchema.safeParse({ ...base, quantity: "5" }).success, true);
     });
 
-    it("rejects invalid zone in volunteerProfileSchema and allows WALKING vehicleType", () => {
+    it("rejects invalid zone and WALKING vehicleType in volunteerProfileSchema", () => {
         assert.equal(
             volunteerProfileSchema.safeParse({
                 vehicleType: "WALKING",
+                zone: "RESIDENTIAL_7",
+                addressText: "شارع الجامعة، مبنى 4",
+            }).success,
+            false
+        );
+
+        assert.equal(
+            volunteerProfileSchema.safeParse({
+                vehicleType: "CAR",
                 zone: "INVALID_ZONE",
                 addressText: "شارع الجامعة",
             }).success,
@@ -98,7 +107,7 @@ describe("zod schemas", () => {
 
         assert.equal(
             volunteerProfileSchema.safeParse({
-                vehicleType: "WALKING",
+                vehicleType: "BICYCLE",
                 zone: "RESIDENTIAL_7",
                 addressText: "شارع الجامعة، مبنى 4",
             }).success,

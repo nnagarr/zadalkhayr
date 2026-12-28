@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { Bike, Car, Footprints, IdCard, Loader2, UserPlus } from "lucide-react";
+import { Bike, Car, IdCard, Loader2, UserPlus } from "lucide-react";
 import type { VehicleType } from "@prisma/client";
 import { AuthInput } from "@/components/auth-shell";
 import { FieldError, StatusAlert } from "@/components/form-feedback";
@@ -31,7 +31,6 @@ const VEHICLE_ICONS: Record<VehicleType, React.ComponentType<{ className?: strin
     CAR: Car,
     MOTORCYCLE: Bike,
     BICYCLE: Bike,
-    WALKING: Footprints,
 };
 
 export function VolunteerRegistrationForm() {
@@ -167,7 +166,7 @@ export function VolunteerRegistrationForm() {
                         <p className="text-body font-semibold text-ink">
                             نوع المركبة <span className="text-danger">*</span>
                         </p>
-                        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="نوع المركبة">
+                        <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="نوع المركبة">
                             {(Object.entries(VEHICLE_TYPE_LABELS) as [VehicleType, string][]).map(
                                 ([value, label]) => {
                                     const Icon = VEHICLE_ICONS[value];

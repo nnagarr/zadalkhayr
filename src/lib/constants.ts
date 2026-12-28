@@ -34,7 +34,6 @@ export const VEHICLE_TYPE_LABELS: Record<VehicleType, string> = {
     CAR: "سيارة",
     MOTORCYCLE: "موتوسيكل",
     BICYCLE: "دراجة",
-    WALKING: "مشيًا",
 };
 
 export const GENDER_LABELS: Record<Gender, string> = {

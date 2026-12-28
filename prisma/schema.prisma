@@ -29,7 +29,6 @@ enum VehicleType {
   CAR         // سيارة
   MOTORCYCLE  // موتوسيكل
   BICYCLE     // دراجة
-  WALKING     // مشيًا
 }
 
 // Gender enum
