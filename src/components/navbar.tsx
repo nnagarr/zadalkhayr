@@ -160,7 +160,7 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                                         </span>
                                         <span className="max-w-28 truncate">{userName || "حسابي"}</span>
                                         <ChevronDown
-                                            className={`size-4 text-ink-3 transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${
+                                            className={`size-4 text-ink-3 transition-[rotate] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${
                                                 isAccountMenuOpen ? "rotate-180" : ""
                                             }`}
                                             aria-hidden="true"
@@ -171,7 +171,7 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                                         role="menu"
                                         aria-hidden={!isAccountMenuOpen}
                                         inert={!isAccountMenuOpen}
-                                        className={`absolute end-0 mt-2 w-56 rounded-[12px] border border-line bg-surface p-1.5 shadow-lg z-50 origin-top transition-[opacity,transform] ${
+                                        className={`absolute end-0 mt-2 w-56 rounded-[12px] border border-line bg-surface p-1.5 shadow-lg z-50 origin-top transition-[opacity,translate,scale] ${
                                             isAccountMenuOpen
                                                 ? "opacity-100 translate-y-0 scale-100 duration-200 ease-[cubic-bezier(0.05,0.7,0.1,1)]"
                                                 : "opacity-0 -translate-y-1.5 scale-[0.98] pointer-events-none duration-150 ease-[cubic-bezier(0.3,0,1,1)]"
@@ -236,7 +236,7 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                                 className="md:hidden text-ink relative overflow-hidden"
                             >
                                 <span
-                                    className={`inline-flex items-center justify-center transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${
+                                    className={`inline-flex items-center justify-center transition-[opacity,rotate,scale] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${
                                         isMobileMenuOpen
                                             ? "opacity-0 rotate-90 scale-75"
                                             : "opacity-100 rotate-0 scale-100"
@@ -246,7 +246,7 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                                     <Menu className="size-6" />
                                 </span>
                                 <span
-                                    className={`absolute inset-0 inline-flex items-center justify-center transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${
+                                    className={`absolute inset-0 inline-flex items-center justify-center transition-[opacity,rotate,scale] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${
                                         isMobileMenuOpen
                                             ? "opacity-100 rotate-0 scale-100"
                                             : "opacity-0 -rotate-90 scale-75"
@@ -278,7 +278,7 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                 id="mobile-nav-menu"
                 aria-hidden={!isMobileMenuOpen}
                 inert={!isMobileMenuOpen}
-                className={`md:hidden fixed inset-x-0 top-14 z-50 max-h-[calc(100svh-3.5rem)] overflow-y-auto border-b border-line bg-surface shadow-2xl transition-[opacity,transform] will-change-transform ${
+                className={`md:hidden fixed inset-x-0 top-14 z-50 max-h-[calc(100svh-3.5rem)] overflow-y-auto border-b border-line bg-surface shadow-2xl transition-[opacity,translate] will-change-[opacity,translate] ${
                     isMobileMenuOpen
                         ? "opacity-100 translate-y-0 duration-[280ms] ease-[cubic-bezier(0.05,0.7,0.1,1)]"
                         : "opacity-0 -translate-y-4 pointer-events-none duration-[180ms] ease-[cubic-bezier(0.3,0,1,1)]"
@@ -298,7 +298,7 @@ export function Navbar({ isLoggedIn, userName, isAdmin, signOutAction }: NavbarP
                                         ? `${40 + index * 35}ms`
                                         : "0ms",
                                 }}
-                                className={`min-h-12 px-3 flex items-center justify-between text-body rounded-[10px] border-s-2 transition-[color,background-color,opacity,transform] duration-200 ease-[cubic-bezier(0.05,0.7,0.1,1)] focus-visible:outline-2 focus-visible:outline-brand ${
+                                className={`min-h-12 px-3 flex items-center justify-between text-body rounded-[10px] border-s-2 transition-[color,background-color,opacity,translate] duration-200 ease-[cubic-bezier(0.05,0.7,0.1,1)] focus-visible:outline-2 focus-visible:outline-brand ${
                                     isMobileMenuOpen
                                         ? "opacity-100 translate-x-0"
                                         : "opacity-0 translate-x-2"
